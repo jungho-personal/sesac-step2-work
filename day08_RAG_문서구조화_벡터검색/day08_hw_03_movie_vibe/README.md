@@ -190,8 +190,18 @@ day08_hw_03_movie_vibe/
 
 ### 4단계 임베딩과 적재
 - 에이전트 추천과 근거:
+<br>　-> 임베딩은 solar-embedding-2, 벡터 DB는 로컬 Chroma(chroma_db/, 컬렉션 movies_2026), 거리 기준은 cosine, 중복 방지는 TMDB 영화 id를 고정 id로 쓰는 upsert를 추천했다.
+<br>　-> Document 54개의 id가 모두 다르고, 가장 긴 글이 약 220토큰(합계 약 6,300토큰)이라 한도와 비용 모두 부담이 없다.
+<br>　-> 가짜 임베딩으로 Chroma에 넣어 보니 같은 id로 두 번 넣어도 54개였고, genres가 리스트로 저장되며 $contains(가족 5편), $in(봄 4편), $gte(평점 7 이상 37편), $and, $or 필터가 모두 동작했다.
+<br>　-> Supabase는 리스트 장르를 거르려면 다른 필터 문법이 필요한데 이번에 확인하지 않았다.
 - 내 의견:
+<br>　-> 3단계 비교 실험을 solar-embedding-2로 했으니 같은 모델을 써야 실험 결과가 그대로 이어진다고 봤다.
+<br>　-> 영화 54편을 내 컴퓨터에서 검색하는 과제라 클라우드 DB는 필요 없고, DB 주소를 .env에 더 두지 않아도 되는 로컬 Chroma가 단순하다.
+<br>　-> 3단계에서 정한 장르 리스트를 그대로 넣고 거를 수 있는지를 실험으로 먼저 확인해서 안심하고 골랐다.
 - 최종 결정과 이유:
+<br>　-> UpstageEmbeddings(solar-embedding-2) + Chroma(chroma_db/, movies_2026, cosine)로 적재하고, id는 str(TMDB 영화 id)로 add_documents에 넘겨 upsert한다.
+<br>　-> 적재를 두 번 실행해도 두 번 모두 만든 Document 54개, DB 영화 54개로 같아서 중복이 생기지 않는 것을 확인했다.
+<br>　-> DB에서 꺼낸 genres가 리스트(['공포', '스릴러', 'SF'])로 저장된 것도 확인했다.
 
 ### 5단계 의미 검색과 메타데이터 필터링
 - 에이전트 추천과 근거:
