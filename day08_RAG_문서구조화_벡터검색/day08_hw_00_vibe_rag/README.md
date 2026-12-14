@@ -181,8 +181,17 @@ PDF 출처: 보건복지부, 한국사회보장정보원 「2026 나에게 힘�
 
 ### 4단계 적재
 - 에이전트 추천과 근거:
+<br>　-> Chroma, cosine 거리, page 기반 고정 id + upsert를 추천했다.
+<br>　-> 2단계 청크의 metadata는 page(int, 20~42, 23개 모두 다름)와 section(str, 3종) 두 개라서, 쪽 하나가 청크 하나인 지금은 page만으로 청크를 구별할 수 있다.
+<br>　-> 설치된 langchain-chroma 1.2.0은 add_documents(ids=...)를 collection.upsert로 처리해서 같은 id를 덮어쓴다.
+<br>　-> 3단계에서 Solar 벡터가 정규화(길이 1.0)된 것을 확인해서 cosine, l2, ip의 순위는 같다.
+<br>　-> 그래도 cosine을 고르면 점수가 '1 − 거리'라서 5단계 유사도를 읽기 쉽다.
 - 내 의견:
+<br>　-> 청크 23개를 나 혼자 검색하는 과제에 Supabase 같은 클라우드 DB를 붙이면 테이블 만들기, 접속 설정 같은 인프라 작업과 .env에 둘 접속 주소 관리만 늘어난다고 봤다.
+<br>　-> Chroma는 로컬 chroma_db/ 폴더 하나라 따로 관리할 것이 없고, 8일차 chunks 테이블을 건드릴 걱정도 없어서 이쪽이 단순하다.
 - 최종 결정과 이유:
+<br>　-> Chroma(chroma_db/, 컬렉션 youth_welfare_2026), 거리 기준 cosine, 청크 id는 page-{쪽 번호}로 하고 add_documents(ids=...)로 upsert한다.
+<br>　-> 적재를 두 번 실행해도 두 번 모두 만든 청크 23개, DB 청크 23개로 같아서 중복이 생기지 않는 것을 확인했다.
 
 ### 5단계 검색과 메타데이터 필터링
 - 에이전트 추천과 근거:
