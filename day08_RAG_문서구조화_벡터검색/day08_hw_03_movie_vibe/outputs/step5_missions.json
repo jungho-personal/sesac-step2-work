@@ -1,0 +1,267 @@
+[
+  {
+    "name": "A 뜻만",
+    "query": "우주를 배경으로 한 영화",
+    "filter": null,
+    "results": [
+      {
+        "title": "프로젝트 헤일메리",
+        "release_date": "2026-03-15",
+        "genres": [
+          "SF",
+          "모험",
+          "코미디"
+        ],
+        "vote_average": 8.602,
+        "score": 0.5899
+      },
+      {
+        "title": "호프",
+        "release_date": "2026-07-15",
+        "genres": [
+          "SF",
+          "미스터리",
+          "액션"
+        ],
+        "vote_average": 7.083,
+        "score": 0.5698
+      },
+      {
+        "title": "도그 스타: 마지막 희망",
+        "release_date": "2026-08-26",
+        "genres": [
+          "액션",
+          "스릴러",
+          "SF"
+        ],
+        "vote_average": 7.1,
+        "score": 0.5515
+      },
+      {
+        "title": "백룸",
+        "release_date": "2026-05-27",
+        "genres": [
+          "공포",
+          "미스터리",
+          "SF"
+        ],
+        "vote_average": 6.972,
+        "score": 0.5514
+      },
+      {
+        "title": "유 캔 씨 에브리씽",
+        "release_date": "2026-10-16",
+        "genres": [
+          "다큐멘터리"
+        ],
+        "vote_average": 8.3,
+        "score": 0.5476
+      }
+    ]
+  },
+  {
+    "name": "B 조건 하나",
+    "query": "가족이 함께 볼 영화",
+    "filter": {
+      "genres": {
+        "$contains": "가족"
+      }
+    },
+    "results": [
+      {
+        "title": "가방을 든 남자",
+        "release_date": "2026-12-02",
+        "genres": [
+          "가족",
+          "코미디",
+          "액션",
+          "판타지"
+        ],
+        "vote_average": 6.559,
+        "score": 0.5328
+      },
+      {
+        "title": "스텝스",
+        "release_date": "2026-11-20",
+        "genres": [
+          "애니메이션",
+          "가족",
+          "코미디",
+          "모험",
+          "판타지"
+        ],
+        "vote_average": 7.386,
+        "score": 0.5182
+      },
+      {
+        "title": "헥스: 마녀왕국",
+        "release_date": "2026-11-25",
+        "genres": [
+          "애니메이션",
+          "모험",
+          "판타지",
+          "가족",
+          "코미디"
+        ],
+        "vote_average": 6.428,
+        "score": 0.5006
+      },
+      {
+        "title": "토이 스토리 5",
+        "release_date": "2026-06-17",
+        "genres": [
+          "애니메이션",
+          "가족",
+          "코미디",
+          "모험"
+        ],
+        "vote_average": 8.21,
+        "score": 0.4982
+      },
+      {
+        "title": "코요테 vs. 애크미",
+        "release_date": "2026-08-20",
+        "genres": [
+          "코미디",
+          "모험",
+          "가족",
+          "애니메이션"
+        ],
+        "vote_average": 8.1,
+        "score": 0.4857
+      }
+    ]
+  },
+  {
+    "name": "C 조건 여러 개($and)",
+    "query": "봄에 개봉한 평점 7점 이상 영화",
+    "filter": {
+      "$and": [
+        {
+          "release_month": {
+            "$in": [
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        {
+          "vote_average": {
+            "$gte": 7.0
+          }
+        }
+      ]
+    },
+    "results": [
+      {
+        "title": "프로젝트 헤일메리",
+        "release_date": "2026-03-15",
+        "genres": [
+          "SF",
+          "모험",
+          "코미디"
+        ],
+        "vote_average": 8.602,
+        "score": 0.4607
+      },
+      {
+        "title": "옵세션",
+        "release_date": "2026-05-13",
+        "genres": [
+          "공포",
+          "스릴러"
+        ],
+        "vote_average": 8.143,
+        "score": 0.4569
+      },
+      {
+        "title": "마이클",
+        "release_date": "2026-04-22",
+        "genres": [
+          "음악",
+          "드라마"
+        ],
+        "vote_average": 8.533,
+        "score": 0.4423
+      }
+    ]
+  },
+  {
+    "name": "C 조건 여러 개($or)",
+    "query": "SF나 애니메이션 영화",
+    "filter": {
+      "$or": [
+        {
+          "genres": {
+            "$contains": "SF"
+          }
+        },
+        {
+          "genres": {
+            "$contains": "애니메이션"
+          }
+        }
+      ]
+    },
+    "results": [
+      {
+        "title": "프로젝트 헤일메리",
+        "release_date": "2026-03-15",
+        "genres": [
+          "SF",
+          "모험",
+          "코미디"
+        ],
+        "vote_average": 8.602,
+        "score": 0.5768
+      },
+      {
+        "title": "호프",
+        "release_date": "2026-07-15",
+        "genres": [
+          "SF",
+          "미스터리",
+          "액션"
+        ],
+        "vote_average": 7.083,
+        "score": 0.5735
+      },
+      {
+        "title": "도그 스타: 마지막 희망",
+        "release_date": "2026-08-26",
+        "genres": [
+          "액션",
+          "스릴러",
+          "SF"
+        ],
+        "vote_average": 7.1,
+        "score": 0.5559
+      },
+      {
+        "title": "스파이더맨: 브랜드 뉴 데이",
+        "release_date": "2026-07-29",
+        "genres": [
+          "SF",
+          "액션",
+          "모험"
+        ],
+        "vote_average": 8.4,
+        "score": 0.552
+      },
+      {
+        "title": "스텝스",
+        "release_date": "2026-11-20",
+        "genres": [
+          "애니메이션",
+          "가족",
+          "코미디",
+          "모험",
+          "판타지"
+        ],
+        "vote_average": 7.386,
+        "score": 0.5514
+      }
+    ]
+  }
+]
