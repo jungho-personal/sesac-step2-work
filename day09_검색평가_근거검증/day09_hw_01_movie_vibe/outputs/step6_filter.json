@@ -1,0 +1,749 @@
+{
+  "examples": [
+    {
+      "question": "제이크 시맨스키 감독이 만든 영화 알려 줘",
+      "conditions": {
+        "directors": [
+          "Jake Szymanski"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|Jake Szymanski|%"
+            }
+          }
+        ]
+      },
+      "found": [
+        "배드 데이"
+      ]
+    },
+    {
+      "question": "여름에 개봉하는 공포 영화 알려 줘",
+      "conditions": {
+        "genres": [
+          "공포"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|공포|%"
+            }
+          },
+          {
+            "release_month": {
+              "$in": [
+                6,
+                7,
+                8
+              ]
+            }
+          }
+        ]
+      },
+      "found": [
+        "핸젤과 그레텔: 핼러윈"
+      ]
+    },
+    {
+      "question": "평점 7점 이상인 한국 영화 알려 줘",
+      "conditions": {
+        "language": "ko",
+        "vote_min": 7.0
+      },
+      "filter": {
+        "$and": [
+          {
+            "original_language": {
+              "$eq": "ko"
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 7.0
+            }
+          }
+        ]
+      },
+      "found": [
+        "호프",
+        "가능한 사랑",
+        "군체"
+      ]
+    }
+  ],
+  "no_filter": [
+    {
+      "question": "봉준호 감독이 만든 영화 알려 줘",
+      "conditions": {},
+      "filter": null,
+      "found": [
+        "러너",
+        "로즈부시 프루닝",
+        "호프"
+      ]
+    },
+    {
+      "question": "독일 영화 알려 줘",
+      "conditions": {},
+      "filter": null,
+      "found": [
+        "위커",
+        "디거",
+        "클라라와 태양"
+      ]
+    },
+    {
+      "question": "서부극 있어?",
+      "conditions": {},
+      "filter": null,
+      "found": [
+        "아이 플레이 록키",
+        "로즈부시 프루닝",
+        "피오르"
+      ]
+    }
+  ],
+  "golden": [
+    {
+      "id": 1,
+      "kind": "영화 정보",
+      "question": "어벤져스: 둠스데이의 감독과 출연 배우가 누구인지 알려줘.",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 2,
+      "kind": "영화 정보",
+      "question": "영화 씬은 몇 분짜리고 평점은 몇 점이야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 3,
+      "kind": "영화 정보",
+      "question": "프로젝트 헤일메리는 언제 개봉했고 감독은 누구야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 4,
+      "kind": "영화 정보",
+      "question": "위커라는 영화의 감독과 출연 배우가 누구인지 알려줄 수 있나요?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 5,
+      "kind": "영화 정보",
+      "question": "유 캔 씨 에브리씽 감독이 누구고 상영 시간은 얼마나 돼?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 6,
+      "kind": "영화 정보",
+      "question": "가능한 사랑은 무슨 장르고 누가 나와?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 7,
+      "kind": "영화 정보",
+      "question": "2026년 개봉 영화 '클레이페이스'의 감독과 개봉일을 알려줘.",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 8,
+      "kind": "영화 정보",
+      "question": "영화 콰지모도, 파리의 영혼의 감독과 출연진을 알려줘",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 9,
+      "kind": "줄거리 질문",
+      "question": "고스트 솔저에서 헨리 피츠제럴드는 왜 다시 싸움에 나서?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 10,
+      "kind": "줄거리 질문",
+      "question": "영화 '제로 A.D.: 새로운 시대'의 줄거리에 따르면, 헤로데 대왕이 베들레헴에서 태어난 아이를 제거하려고 명령한 까닭은 무엇인가요?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 11,
+      "kind": "줄거리 질문",
+      "question": "모스키토 볼에서 대학 미식축구 스타 네 명은 어떤 일을 겪어?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 12,
+      "kind": "줄거리 질문",
+      "question": "군체에서 감염자들은 어떻게 변해 가?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 13,
+      "kind": "줄거리 질문",
+      "question": "프라임타임은 어떤 내용이야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 14,
+      "kind": "줄거리 질문",
+      "question": "스크루지: 크리스마스 캐럴에서 유령들이 스크루지를 찾아오는 까닭은 뭐야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 15,
+      "kind": "줄거리 질문",
+      "question": "프랙티컬 매직: 새로운 챕터에서 카일리가 가문의 비밀을 파헤치면서 깨어난 어두운 힘은 뭐야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 16,
+      "kind": "줄거리로 찾기",
+      "question": "로봇 비버가 되어 동물들 세계에 몰래 들어가는 애니메이션이 뭐야?",
+      "conditions": {
+        "genres": [
+          "애니메이션"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|애니메이션|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 17,
+      "kind": "줄거리로 찾기",
+      "question": "사이가 시들해진 부부가 시끄러운 윗집 커플을 저녁에 초대했다가 난처해지는 영화가 뭐야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 18,
+      "kind": "줄거리로 찾기",
+      "question": "누명을 쓴 참전 용사가 경찰차에 쫓기는 모습이 생중계되는 영화가 뭐야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 19,
+      "kind": "줄거리로 찾기",
+      "question": "외딴 섬에 숨어 살던 남자가 여자아이를 구했다가 옛 조직에 쫓기는 영화 알려 줘",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 20,
+      "kind": "줄거리로 찾기",
+      "question": "반려견을 쓰러뜨린 우주 해적을 쫓아 여러 행성을 다니는 여자 히어로 영화가 뭐야?",
+      "conditions": {},
+      "filter": null,
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 21,
+      "kind": "줄거리로 찾기",
+      "question": "배관공 형제가 납치된 은하계 수호자를 구하러 우주로 가는 애니메이션이 뭐야?",
+      "conditions": {
+        "genres": [
+          "애니메이션"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|애니메이션|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 22,
+      "kind": "줄거리로 찾기",
+      "question": "아들이 데려온 여자친구가 못 미더워서 걱정하는 아빠가 나오는 코미디가 뭐야?",
+      "conditions": {
+        "genres": [
+          "코미디"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|코미디|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 23,
+      "kind": "사람 이름으로 찾기",
+      "question": "존 리파 감독이 만든 영화 알려 줘",
+      "conditions": {
+        "directors": [
+          "John Ripa"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|John Ripa|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 24,
+      "kind": "사람 이름으로 찾기",
+      "question": "제이크 시맨스키 감독의 영화가 뭐야?",
+      "conditions": {
+        "directors": [
+          "Jake Szymanski"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|Jake Szymanski|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 25,
+      "kind": "사람 이름으로 찾기",
+      "question": "마커스 맬라드 감독의 2026년 개봉 영화가 무엇인지 알려주세요.",
+      "conditions": {
+        "directors": [
+          "Marcus Mallard"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|Marcus Mallard|%"
+            }
+          }
+        ]
+      },
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": 26,
+      "kind": "사람 이름으로 찾기",
+      "question": "지투 마드하반 감독이 만든 영화 알려 줘",
+      "conditions": {
+        "directors": [
+          "Jithu Madhavan"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|Jithu Madhavan|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 27,
+      "kind": "사람 이름으로 찾기",
+      "question": "마커스 토마스가 나오는 영화가 뭐야?",
+      "conditions": {
+        "cast": [
+          "Marcus Thomas"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "cast_key": {
+              "$like": "%|Marcus Thomas|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 28,
+      "kind": "사람 이름으로 찾기",
+      "question": "배우 마리 리처드슨이 출연한 2026년 개봉 영화가 무엇인지 궁금해요",
+      "conditions": {
+        "cast": [
+          "Marie Richardson"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "cast_key": {
+              "$like": "%|Marie Richardson|%"
+            }
+          }
+        ]
+      },
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": 29,
+      "kind": "사람 이름으로 찾기",
+      "question": "토니 길로이 감독이 만든 영화는 무엇인가요?",
+      "conditions": {
+        "directors": [
+          "토니 길로이"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|토니 길로이|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 30,
+      "kind": "사람 이름으로 찾기",
+      "question": "안소니 루소 감독이 연출한 영화가 무엇인지 알려주세요.",
+      "conditions": {
+        "directors": [
+          "안소니 루소"
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "directors_key": {
+              "$like": "%|안소니 루소|%"
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 31,
+      "kind": "조건으로 찾기",
+      "question": "2026년 겨울에 개봉하는 미스터리 장르 영화 찾아줘",
+      "conditions": {
+        "genres": [
+          "미스터리"
+        ],
+        "months": [
+          12,
+          1,
+          2
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|미스터리|%"
+            }
+          },
+          {
+            "release_month": {
+              "$in": [
+                12,
+                1,
+                2
+              ]
+            }
+          }
+        ]
+      },
+      "before": 0.5,
+      "after": 1.0
+    },
+    {
+      "id": 32,
+      "kind": "조건으로 찾기",
+      "question": "2026년 가을에 개봉하는 역사 장르 영화를 찾아줘",
+      "conditions": {
+        "genres": [
+          "역사"
+        ],
+        "months": [
+          9,
+          10,
+          11
+        ]
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|역사|%"
+            }
+          },
+          {
+            "release_month": {
+              "$in": [
+                9,
+                10,
+                11
+              ]
+            }
+          }
+        ]
+      },
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": 33,
+      "kind": "조건으로 찾기",
+      "question": "2026년 봄(3월~5월)에 개봉하고, 애니메이션 장르이며, 평점이 7점 이상인 영화를 찾아 주세요.",
+      "conditions": {
+        "genres": [
+          "애니메이션"
+        ],
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "vote_min": 7.0
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|애니메이션|%"
+            }
+          },
+          {
+            "release_month": {
+              "$in": [
+                3,
+                4,
+                5
+              ]
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 7.0
+            }
+          }
+        ]
+      },
+      "before": 0.6666666666666666,
+      "after": 1.0
+    },
+    {
+      "id": 34,
+      "kind": "조건으로 찾기",
+      "question": "평점 8점 이상인 가을 개봉 음악 영화 알려 줘",
+      "conditions": {
+        "genres": [
+          "음악"
+        ],
+        "months": [
+          9,
+          10,
+          11
+        ],
+        "vote_min": 8.0
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|음악|%"
+            }
+          },
+          {
+            "release_month": {
+              "$in": [
+                9,
+                10,
+                11
+              ]
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 8.0
+            }
+          }
+        ]
+      },
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": 35,
+      "kind": "조건으로 찾기",
+      "question": "평점 7점 이상인 다큐멘터리 영화 있어?",
+      "conditions": {
+        "genres": [
+          "다큐멘터리"
+        ],
+        "vote_min": 7.0
+      },
+      "filter": {
+        "$and": [
+          {
+            "genres_key": {
+              "$like": "%|다큐멘터리|%"
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 7.0
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": 36,
+      "kind": "조건으로 찾기",
+      "question": "평점 7점 이상인 중국어 영화 알려 줘",
+      "conditions": {
+        "language": "zh",
+        "vote_min": 7.0
+      },
+      "filter": {
+        "$and": [
+          {
+            "original_language": {
+              "$eq": "zh"
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 7.0
+            }
+          }
+        ]
+      },
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": 37,
+      "kind": "조건으로 찾기",
+      "question": "평점 6점 이상인 스페인어 영화 알려 줘",
+      "conditions": {
+        "language": "es",
+        "vote_min": 6.0
+      },
+      "filter": {
+        "$and": [
+          {
+            "original_language": {
+              "$eq": "es"
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 6.0
+            }
+          }
+        ]
+      },
+      "before": 1.0,
+      "after": 1.0
+    }
+  ]
+}
