@@ -14,6 +14,7 @@ from langchain_upstage import ChatUpstage
 from step2_store import load_env
 
 WAITS = [5, 10, 20, 40]  # 요청 한도(429)에 걸렸을 때 차례로 기다릴 초
+MAX_CONCURRENT = 5  # 동시에 보내는 요청 수의 상한
 
 
 class SolarJudge(DeepEvalBaseLLM):
@@ -23,6 +24,7 @@ class SolarJudge(DeepEvalBaseLLM):
         load_env()
         self.pro, self.mini = [ChatUpstage(model=name, base_url="https://api.upstage.ai/v1", temperature=0)
                                for name in ("solar-pro-4", "solar-mini-4-5")]
+        self.limit = asyncio.Semaphore(MAX_CONCURRENT)  # evaluate 를 부를 때마다 이 클래스를 새로 만들어 씁니다
 
     def load_model(self):
         return self.pro
@@ -34,7 +36,8 @@ class SolarJudge(DeepEvalBaseLLM):
         """요청을 보냅니다. 요청 한도에 걸리면 기다렸다 다시 보냅니다."""
         for wait in WAITS + [None]:
             try:
-                return await runnable.ainvoke(prompt)
+                async with self.limit:
+                    return await runnable.ainvoke(prompt)
             except Exception as error:
                 if wait is None or "429" not in str(error):
                     raise
