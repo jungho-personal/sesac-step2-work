@@ -67,15 +67,23 @@ find_special_days.handle_validation_error = (  # 인자 종류가 틀리면 예�
 )
 
 
+def check_date(text):
+    """YYYY-MM-DD 형식의 있는 날짜이면 None, 아니면 안내 문장을 돌려줍니다. 2단계 할 일 도구도 씁니다."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return f"'{text}'을(를) 날짜로 읽을 수 없습니다. 2026-12-25 같은 YYYY-MM-DD 형식으로 넣어 주세요."
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return f"{text}은(는) 달력에 없는 날짜입니다. 날짜를 확인해 주세요."
+
+
 @tool
 def days_until(target_date: str) -> str:
     """오늘부터 target_date(YYYY-MM-DD)까지 남은 날수를 셉니다. 공휴일처럼 날짜를 모르는 날은 먼저 날짜를 찾은 뒤 씁니다."""
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", target_date):
-        return f"'{target_date}'을(를) 날짜로 읽을 수 없습니다. 2026-12-25 같은 YYYY-MM-DD 형식으로 넣어 주세요."
-    try:
-        target = date.fromisoformat(target_date)
-    except ValueError:
-        return f"{target_date}은(는) 달력에 없는 날짜입니다. 날짜를 확인해 주세요."
+    problem = check_date(target_date)
+    if problem:
+        return problem
+    target = date.fromisoformat(target_date)
     days = (target - date.today()).days
     if days < 0:
         return f"{target_date}은(는) 이미 {-days}일 지난 날짜입니다."
