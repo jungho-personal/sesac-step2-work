@@ -1,0 +1,54 @@
+1. 실제 순서: find_special_days -> search_videos -> get_video_details -> add_todo
+질문: 이번 달 공휴일 찾아서 그날 볼 면접 준비 영상 하나 골라 할 일로 등록해줘.
+도구 요청: find_special_days {'kind': '공휴일', 'month': 12, 'year': 2026}
+관찰(find_special_days): 2026년 12월 공휴일 1건
+2026-12-25 기독탄신일
+도구 요청: search_videos {'query': '면접 준비 영상'}
+관찰(search_videos): 제목: 면접 시뮬레이션🔥 이 영상으로 매일 면접 연습하면 무조건 합격 / 채널: 면접강사 은빈쌤 / id: IFmto-5_oK8 / 주소: https://www.youtube.com/watch?v=IFmto-5_oK8
+제목: 2024 NEW 모의면접!! 이번엔 다릅니다. / 채널: 강민혁 / id: 3fljqHbPwSo / 주소: https://www.youtube.com/watch?v=3fljqHbPwSo
+제목: 면접 전 이 영상이 떴다면 축하드립니다 알고리즘이 이끌어 준 면접 대비 필수 영상! (꼭 준비할 것, 반드시 피할 것) / 채널: 앤드 스튜디오 - AND STUDIO / id: QVI3kIS_Tek / 주소: https://www.youtube.com/watch?v=QVI3kIS_Tek
+제목: 경찰면접 시뮬레이션│셀프 연습해보세요 / 채널: 청년경찰 아카데미 / id: EoIiFwoHV5o / 주소: https://www.youtube.com/watch?v=EoIiFwoHV5o
+제목: [면접 시뮬레이션] 모의면접 연습하세요! / 채널: 면접강사 은빈쌤 / id: 3pL_4E1AlNk / 주소: https://www.youtube.com/watch?v=3pL_4E1AlNk
+도구 요청: get_video_details {'video_ids': ['IFmto-5_oK8']}
+관찰(get_video_details): 제목: 면접 시뮬레이션🔥 이 영상으로 매일 면접 연습하면 무조건 합격 / 조회수: 910,416회 / 좋아요: 17,906개 / 길이: 8분 30초 / 주소: https://www.youtube.com/watch?v=IFmto-5_oK8
+도구 요청: add_todo {'due_date': '2026-12-25', 'title': '면접 시뮬레이션 영상 보기: 면접 시뮬레이션🔥 이 영상으로 매일 면접 연습하면 무조건 합격 (https://www.youtube.com/watch?v=IFmto-5_oK8)'}
+관찰(add_todo): 할 일 3번을 등록했습니다: 2026-12-25 면접 시뮬레이션 영상 보기: 면접 시뮬레이션🔥 이 영상으로 매일 면접 연습하면 무조건 합격 (https://www.youtube.com/watch?v=IFmto-5_oK8)
+답: 이번 달 공휴일은 2026-12-25 기독탄신일 한 건입니다. 그날 볼 영상으로 "면접 시뮬레이션🔥 이 영상으로 매일 면접 연습하면 무조건 합격"(면접강사 은빈쌤, https://www.youtube.com/watch?v=IFmto-5_oK8)을 골라 할 일로 등록했습니다.
+
+2. 실제 순서: search_videos -> get_video_details
+질문: 자기소개서 작성법 영상 중에 조회수가 가장 높은 걸 길이랑 같이 알려줘
+도구 요청: search_videos {'query': '자기소개서 작성법'}
+관찰(search_videos): 제목: 면접관이 5초만 봐도 합격시키고 싶은 자소서 작성법 3가지 / 채널: 면접왕 이형 / id: eGv5EAMF8OQ / 주소: https://www.youtube.com/watch?v=eGv5EAMF8OQ
+제목: 자기소개서가 달라집니다. 경력직 자기소개서 작성법, 원칙 3가지 / 채널: 이직의 정석 / id: gsuBx2n4Wd0 / 주소: https://www.youtube.com/watch?v=gsuBx2n4Wd0
+제목: 🚨취준생 주목🚨 자소서 합격 비법 탈탈 털었습니다ㅣ인사팀이 뽑을 수 밖에 없는 자소서 쓰는 법🔥ㅣ수십번 떨어지며 알아낸 서류 꿀팁🍯 / 채널: 건성김진선 / id: fg35YhFQtlg / 주소: https://www.youtube.com/watch?v=fg35YhFQtlg
+제목: 면접관이 합격시키고 싶은 자소서 작성법 / 채널: 면접왕 이형 / id: OMLsyImbedE / 주소: https://www.youtube.com/watch?v=OMLsyImbedE
+제목: 자유 양식 자기소개서 작성 방법 / 채널: 렛츠커리어 | Lets Career / id: wE7MSeTQrPs / 주소: https://www.youtube.com/watch?v=wE7MSeTQrPs
+도구 요청: get_video_details {'video_ids': ['eGv5EAMF8OQ', 'gsuBx2n4Wd0', 'fg35YhFQtlg', 'OMLsyImbedE', 'wE7MSeTQrPs']}
+관찰(get_video_details): 제목: 면접관이 5초만 봐도 합격시키고 싶은 자소서 작성법 3가지 / 조회수: 2,732,234회 / 좋아요: 49,866개 / 길이: 7분 46초 / 주소: https://www.youtube.com/watch?v=eGv5EAMF8OQ
+제목: 자기소개서가 달라집니다. 경력직 자기소개서 작성법, 원칙 3가지 / 조회수: 16,546회 / 좋아요: 162개 / 길이: 8분 27초 / 주소: https://www.youtube.com/watch?v=gsuBx2n4Wd0
+제목: 🚨취준생 주목🚨 자소서 합격 비법 탈탈 털었습니다ㅣ인사팀이 뽑을 수 밖에 없는 자소서 쓰는 법🔥ㅣ수십번 떨어지며 알아낸 서류 꿀팁🍯 / 조회수: 105,643회 / 좋아요: 6,393개 / 길이: 9분 57초 / 주소: https://www.youtube.com/watch?v=fg35YhFQtlg
+제목: 면접관이 합격시키고 싶은 자소서 작성법 / 조회수: 179,640회 / 좋아요: 4,044개 / 길이: 7분 17초 / 주소: https://www.youtube.com/watch?v=OMLsyImbedE
+제목: 자유 양식 자기소개서 작성 방법 / 조회수: 175,674회 / 좋아요: 2,375개 / 길이: 28초 / 주소: https://www.youtube.com/watch?v=wE7MSeTQrPs
+답: 조회수가 가장 높은 영상은 "면접관이 5초만 봐도 합격시키고 싶은 자소서 작성법 3가지"(면접왕 이형)로, 조회수 2,732,234회, 길이는 7분 46초입니다. 주소는 https://www.youtube.com/watch?v=eGv5EAMF8OQ 입니다.
+
+3. 실제 순서: list_todos
+질문: 이번 주 할 일 보여 줘
+도구 요청: list_todos {'end_date': '2026-12-20', 'start_date': '2026-12-14'}
+관찰(list_todos): 2026-12-14부터 2026-12-20까지 할 일 1건
+1번 2026-12-20 자기소개서 쓰기
+답: 이번 주(2026-12-14~12-20) 할 일은 1건입니다.
+
+- 2026-12-20 자기소개서 쓰기
+
+4. 실제 순서: 없음
+질문: 자기소개서 쓸 때 주의할 점 하나만 알려 줘
+답: 자기소개서는 지원하는 회사와 직무에 맞춰 내가 어떤 경험을 했고 그 경험이 왜 이 직무에 도움이 되는지 구체적으로 쓰는 게 중요합니다. 추상적인 표현보다 실제 사례와 결과를 중심으로 정리해 보세요.
+
+5. 실제 순서: find_special_days -> find_special_days
+질문: 지난달 공휴일까지 며칠 지났어?
+도구 요청: find_special_days {'kind': '공휴일', 'month': 11, 'year': 2026}
+관찰(find_special_days): 2026년 11월에는 공휴일이 없습니다.
+도구 요청: find_special_days {'kind': '공휴일', 'month': 12, 'year': 2026}
+관찰(find_special_days): 2026년 12월 공휴일 1건
+2026-12-25 기독탄신일
+답: 지난달(2026년 11월)에는 공휴일이 없어서 지난 공휴일이 없습니다. 참고로 이번 달 공휴일은 2026-12-25 기독탄신일 한 건입니다.
