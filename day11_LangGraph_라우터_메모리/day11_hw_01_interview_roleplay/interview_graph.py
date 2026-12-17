@@ -280,8 +280,8 @@ def route_after_select(state):
 
 
 # ── 그래프 ────────────────────────────────────────────
-def build_graph():
-    """README 의 최종 선택한 그래프 구조도대로 노드와 엣지를 이어 compile 한 그래프를 돌려줍니다."""
+def build_graph(checkpointer=None):
+    """README 의 최종 선택한 그래프 구조도대로 노드와 엣지를 이어 compile 한 그래프를 돌려줍니다. 체크포인터를 주면 thread_id 마다 State 를 저장합니다."""
     graph = StateGraph(State)
     graph.add_node("classify_input", classify_input)
     graph.add_node("select_interviewer", select_interviewer)
@@ -297,4 +297,4 @@ def build_graph():
     graph.add_conditional_edges("grade_answer", route_after_grade, ["ask_question", "make_report"])
     for name in ("ask_question", "make_report", "chitchat"):
         graph.add_edge(name, END)
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)

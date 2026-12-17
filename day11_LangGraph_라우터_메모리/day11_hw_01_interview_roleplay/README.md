@@ -252,9 +252,24 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 
 ### 4단계 체크포인터와 세션 목록
 - 상세 설계:
+<br>　-> build_graph 에 SqliteSaver(sqlite3.connect(checkpoint.db, check_same_thread=False)) 를 체크포인터로 넘겨 thread_id 마다 State 를 저장한다.
+<br>　-> 세션 목록 테이블 sessions(thread_id, company, job, interviewer, created_at) 를 같은 checkpoint.db 에 둔다. 라운드와 점수는 테이블에 두지 않고 그 thread 의 저장된 상태에서 읽는다.
+<br>　-> thread_id 는 uuid4 로 만든다. 새 세션을 만들 때 테이블에 넣고 update_state 로 회사, 직무와 빈 라운드, 점수를 첫 State 로 넣는다.
+<br>　-> 면접관 칸은 만들 때 비워 두고, 말 한 마디를 invoke 한 뒤 State 에 면접관이 생겼고 테이블이 비어 있으면 채운다.
+<br>　-> interview_sessions.py 에 open_db, create_session, list_sessions, send_message 를 두고 5단계 화면은 이 함수만 쓴다.
 - 에이전트 추천과 근거:
+<br>　-> SqliteSaver 를 달고 면접관을 고른 뒤 checkpoint.db 를 보니 checkpoints 와 writes 두 테이블만 생겼고, 말 한 마디에 체크포인트가 5개 쌓였다.
+<br>　-> 새 연결로 같은 thread_id 를 읽으니 회사, 직무, 면접관(압박), 라운드(1)가 그대로였지만, 이 값들은 테이블 열이 아니라 직렬화된 checkpoint 칸 안에 있어 세션 목록 테이블을 따로 두자고 추천했다.
+<br>　-> update_state 로 회사와 직무만 먼저 넣고 '압박 면접으로 할래' 를 보내도 classify_input → select_interviewer → ask_question 으로 정상으로 흘러, 만들 때 State 를 넣는 방법을 추천했다.
+<br>　-> thread_id 는 겹치지 않고 한글 문제가 없는 uuid4 를, 면접관 칸은 노드가 DB 를 모르게 invoke 뒤 채우는 방법을 추천했다.
 - 내 의견:
+<br>　-> 세션 목록을 볼 때마다 모든 thread 의 직렬화된 값을 풀어 회사와 직무를 찾는 것은 번거로워서, 목록에 보일 값은 테이블에 따로 두는 게 맞다고 봤다.
+<br>　-> 라운드와 점수까지 테이블에 두면 저장된 상태와 어긋날 수 있어서, 바뀌지 않는 값만 테이블에 두기로 했다.
+<br>　-> 그래프 노드가 DB 를 직접 고치면 체크포인터 없이 그래프를 시험하기 어려워지므로, DB 일은 세션 함수에 모으는 쪽이 낫다고 생각했다.
 - 최종 결정과 이유:
+<br>　-> sessions 테이블에는 thread_id, 회사, 직무, 면접관, 만든 때만 두고 라운드와 점수는 저장된 상태에서 읽는다. 같은 값을 두 곳에 두지 않기 위해서다.
+<br>　-> thread_id 는 uuid4, 회사와 직무는 새 세션을 만들 때 update_state 로 넣는다. 만든 순간부터 State 가 있어 목록과 이어 하기가 단순해지기 때문이다.
+<br>　-> 면접관 칸은 invoke 뒤 채우고, 세션 함수는 interview_sessions.py 에 모아 화면은 그 함수만 부른다.
 
 ### 5단계 대화 화면과 세션 이어하기
 - 상세 설계:
