@@ -169,10 +169,10 @@ def score_list(state):
 def report_text(report):
     """저장된 리포트를 화면에 보일 글로 바꿉니다."""
     def bullets(items):
-        return "\n".join(f"  - {item}" for item in items)
-    return (f"[결과 리포트] 총점 {report['total']}/{ROUNDS * 5} (라운드 점수 {'·'.join(map(str, report['round_scores']))})\n"
-            f"강점:\n{bullets(report['strengths'])}\n약점:\n{bullets(report['weaknesses'])}\n"
-            f"다음에 연습할 것:\n{bullets(report['next_practice'])}")
+        return "\n".join(f"- {item}" for item in items)
+    return (f"[결과 리포트] 총점 {report['total']}/{ROUNDS * 5} (라운드 점수 {'·'.join(map(str, report['round_scores']))})\n\n"
+            f"강점\n{bullets(report['strengths'])}\n\n약점\n{bullets(report['weaknesses'])}\n\n"
+            f"다음에 연습할 것\n{bullets(report['next_practice'])}")  # 칸 사이를 빈 줄로 띄워 마크다운 목록이 앞뒤 글과 섞이지 않게 합니다
 
 
 # ── 노드 ──────────────────────────────────────────────
