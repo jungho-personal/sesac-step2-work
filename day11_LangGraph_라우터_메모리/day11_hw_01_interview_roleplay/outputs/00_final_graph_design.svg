@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 760" width="940" height="760" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .node { fill: #e8f0fe; stroke: #3367d6; stroke-width: 1.5; }
+      .router { fill: #fff4e0; stroke: #e08a00; stroke-width: 1.5; }
+      .term { fill: #eee; stroke: #666; stroke-width: 1.5; }
+      .name { font-size: 15px; font-weight: bold; fill: #222; }
+      .desc { font-size: 11.5px; fill: #555; }
+      .edge { stroke: #444; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 12px; fill: #b35c00; font-weight: bold; }
+    </style>
+  </defs>
+
+  <text x="470" y="26" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">최종 선택한 그래프 구조도 (A안 분류 허브 하나)</text>
+
+  <!-- START -->
+  <rect class="term" x="420" y="44" width="100" height="34" rx="17"/>
+  <text class="name" x="470" y="66" text-anchor="middle">START</text>
+
+  <!-- classify_input -->
+  <rect class="node" x="350" y="104" width="240" height="54" rx="8"/>
+  <text class="name" x="470" y="126" text-anchor="middle">classify_input</text>
+  <text class="desc" x="470" y="146" text-anchor="middle">내 말 유형 고르기 (Jev)</text>
+
+  <!-- route_by_type -->
+  <polygon class="router" points="470,184 580,224 470,264 360,224"/>
+  <text class="name" x="470" y="222" text-anchor="middle">route_by_type</text>
+  <text class="desc" x="470" y="240" text-anchor="middle">라우팅 함수</text>
+
+  <!-- select_interviewer -->
+  <rect class="node" x="30" y="330" width="210" height="54" rx="8"/>
+  <text class="name" x="135" y="352" text-anchor="middle">select_interviewer</text>
+  <text class="desc" x="135" y="372" text-anchor="middle">기술·인성·압박 고르기 (Jev)</text>
+
+  <!-- grade_answer -->
+  <rect class="node" x="290" y="330" width="210" height="54" rx="8"/>
+  <text class="name" x="395" y="352" text-anchor="middle">grade_answer</text>
+  <text class="desc" x="395" y="372" text-anchor="middle">점수·잘한 점·고칠 점 (Solar)</text>
+
+  <!-- chitchat -->
+  <rect class="node" x="710" y="330" width="200" height="54" rx="8"/>
+  <text class="name" x="810" y="352" text-anchor="middle">chitchat</text>
+  <text class="desc" x="810" y="372" text-anchor="middle">짧게 답하기 · 할 일 안내</text>
+
+  <!-- route_after_grade -->
+  <polygon class="router" points="395,420 510,460 395,500 280,460"/>
+  <text class="name" x="395" y="458" text-anchor="middle">route_after_grade</text>
+  <text class="desc" x="395" y="476" text-anchor="middle">라우팅 함수</text>
+
+  <!-- ask_question -->
+  <rect class="node" x="30" y="560" width="210" height="54" rx="8"/>
+  <text class="name" x="135" y="582" text-anchor="middle">ask_question</text>
+  <text class="desc" x="135" y="602" text-anchor="middle">질문 하나, 라운드 +1</text>
+
+  <!-- make_report -->
+  <rect class="node" x="520" y="560" width="240" height="54" rx="8"/>
+  <text class="name" x="640" y="582" text-anchor="middle">make_report</text>
+  <text class="desc" x="640" y="602" text-anchor="middle">총점(코드) + 강점·약점·다음 연습(Solar)</text>
+
+  <!-- END -->
+  <rect class="term" x="420" y="690" width="100" height="34" rx="17"/>
+  <text class="name" x="470" y="712" text-anchor="middle">END</text>
+
+  <!-- START → classify_input → route_by_type -->
+  <path class="edge" d="M470,78 L470,102"/>
+  <path class="edge" d="M470,158 L470,182"/>
+
+  <!-- route_by_type 네 갈래 -->
+  <path class="edge" d="M360,224 L135,224 L135,328"/>
+  <text class="label" x="150" y="216">면접관 고르기 (면접관 없을 때만)</text>
+
+  <path class="edge" d="M440,253 L405,328"/>
+  <text class="label" x="368" y="300">답변</text>
+
+  <path class="edge" d="M500,253 L640,558"/>
+  <text class="label" x="560" y="296">결과 요청</text>
+  <text class="label" x="560" y="312">(끝난 뒤 답변 포함)</text>
+
+  <path class="edge" d="M580,224 L810,224 L810,328"/>
+  <text class="label" x="640" y="216">잡담·기타 + 상태 안내</text>
+
+  <!-- select_interviewer → ask_question -->
+  <path class="edge" d="M135,384 L135,558"/>
+
+  <!-- grade_answer → route_after_grade -->
+  <path class="edge" d="M395,384 L395,418"/>
+
+  <!-- route_after_grade 두 갈래 -->
+  <path class="edge" d="M300,474 L200,558"/>
+  <text class="label" x="168" y="512">5라운드 전</text>
+
+  <path class="edge" d="M490,474 L580,558"/>
+  <text class="label" x="545" y="512">5라운드 끝</text>
+
+  <!-- → END -->
+  <path class="edge" d="M135,614 L135,707 L418,707"/>
+  <path class="edge" d="M640,614 L640,707 L522,707"/>
+  <path class="edge" d="M810,384 L810,740 L470,740 L470,726"/>
+
+  <!-- 범례 -->
+  <rect class="node" x="30" y="40" width="22" height="14" rx="3"/>
+  <text class="desc" x="58" y="52">노드</text>
+  <polygon class="router" points="41,64 53,71 41,78 29,71"/>
+  <text class="desc" x="58" y="75">라우팅 함수(조건 분기)</text>
+</svg>
