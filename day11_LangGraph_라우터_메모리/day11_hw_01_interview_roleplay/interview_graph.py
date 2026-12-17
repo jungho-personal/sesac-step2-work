@@ -2,6 +2,7 @@
 
 1단계: 분류 노드, 면접관 고르기 노드, 라우팅 함수 둘을 만들고 나머지 노드는 자리 표시로 둡니다.
 2단계: 면접 질문 노드와 채점 노드를 만들고 채점 뒤 다음 질문으로 잇습니다.
+3단계: 채점 뒤 5라운드 조건 분기, 결과 리포트 노드, 상황을 안내하는 chitchat 노드를 만듭니다.
 """
 
 import os
@@ -100,6 +101,38 @@ class Grade(BaseModel):
     improve: str = Field(description="답변에서 고칠 점. 답변 속 표현을 짚어 한 문장으로")
 
 
+ROUNDS = 5  # 한 세션의 라운드 수
+REPORT_PROMPT = """너는 {company} {job} 신입 채용의 {interviewer} 면접관이다. {rounds}라운드 면접의 채점 결과를 보고 결과 리포트를 쓴다.
+
+[규칙]
+- 강점, 약점, 다음에 연습할 것은 각각 2~3개로 쓰고, 라운드를 하나씩 옮기지 말고 여러 라운드에 공통으로 보인 점을 묶는다.
+- 강점은 4점 이상 라운드에서, 약점은 2점 이하 라운드에서 먼저 근거를 찾는다.
+- 다음에 연습할 것은 점수가 낮은 라운드부터, 바로 할 수 있는 행동으로 쓴다.
+
+[채점 결과]
+{scores}"""
+CHITCHAT_PROMPT = """너는 {company} {job} 신입 채용의 {interviewer} 면접관이다. 지원자가 면접 답변이 아닌 말을 했다.
+
+[상황]
+{situation}
+- 지금 라운드: {round}/{rounds}, 지금까지 라운드 점수: {scores}
+
+[규칙]
+- 지원자의 말에 한두 문장으로 짧게 답하고 상황에 맞는 할 일을 안내한다.
+- 라운드나 점수를 물으면 위 숫자로만 답한다.
+
+[지원자의 말]
+{text}"""
+
+
+class Report(BaseModel):
+    """결과 리포트의 글 부분입니다. 총점은 코드로 계산하므로 두지 않습니다."""
+
+    strengths: list[str] = Field(description="여러 라운드에 공통으로 보인 강점 2~3개")
+    weaknesses: list[str] = Field(description="여러 라운드에 공통으로 보인 약점 2~3개")
+    next_practice: list[str] = Field(description="다음에 연습할 것 2~3개. 바로 할 수 있는 행동으로")
+
+
 class State(TypedDict):
     """면접 세션 하나의 State 입니다. 회사, 직무, 면접관은 messages 와 따로 둡니다."""
 
@@ -112,6 +145,7 @@ class State(TypedDict):
     round: int  # 지금 라운드. ask_question 이 질문할 때 1 올립니다
     questions: list[str]  # 한 질문 목록
     scores: list[dict]  # 라운드마다 round, question, answer, score, good, improve
+    report: dict | None  # 결과 리포트(총점, 라운드 점수, 강점, 약점, 다음에 연습할 것). 한 번 만들면 다시 씁니다
 
 
 def last_ai_text(state):
@@ -120,6 +154,25 @@ def last_ai_text(state):
         if message.type == "ai":
             return message.content
     return "없음"
+
+
+def is_finished(state):
+    """5라운드 답변까지 채점됐으면 면접이 끝났습니다."""
+    return len(state.get("scores", [])) >= ROUNDS
+
+
+def score_list(state):
+    """라운드 점수 목록입니다."""
+    return [record["score"] for record in state.get("scores", [])]
+
+
+def report_text(report):
+    """저장된 리포트를 화면에 보일 글로 바꿉니다."""
+    def bullets(items):
+        return "\n".join(f"  - {item}" for item in items)
+    return (f"[결과 리포트] 총점 {report['total']}/{ROUNDS * 5} (라운드 점수 {'·'.join(map(str, report['round_scores']))})\n"
+            f"강점:\n{bullets(report['strengths'])}\n약점:\n{bullets(report['weaknesses'])}\n"
+            f"다음에 연습할 것:\n{bullets(report['next_practice'])}")
 
 
 # ── 노드 ──────────────────────────────────────────────
@@ -164,23 +217,61 @@ def grade_answer(state):
     return {"scores": state.get("scores", []) + [record], "messages": [AIMessage(reply)]}
 
 
-def placeholder(name):
-    """아직 만들지 않은 노드 자리에 둘 노드를 만듭니다. 노드 이름만 메시지로 남깁니다."""
-    def node(state):
-        return {"messages": [AIMessage(f"(자리 표시) {name}")]}
-    return node
+def make_report(state):
+    """5라운드 전이면 지금까지 점수만, 끝났으면 저장된 리포트나 새로 만든 리포트를 보여 줍니다."""
+    scores = score_list(state)
+    if not is_finished(state):
+        reply = (f"지금까지 라운드 점수 {scores or '없음'}, 합계 {sum(scores)}점입니다. "
+                 f"결과 리포트는 {ROUNDS}라운드가 끝나면 드립니다.")
+        return {"messages": [AIMessage(reply)]}
+    if state.get("report"):
+        reply = report_text(state["report"]) + "\n\n면접이 끝났습니다. 새로 연습하려면 새 세션을 열어 주세요."
+        return {"messages": [AIMessage(reply)]}
+    lines = "\n".join(f"- 라운드 {r['round']} ({r['score']}점) 질문: {r['question']}\n  잘한 점: {r['good']}\n  고칠 점: {r['improve']}"
+                      for r in state["scores"])
+    written = llm.with_structured_output(Report).invoke(
+        REPORT_PROMPT.format(company=state["company"], job=state["job"], interviewer=state["interviewer"],
+                             rounds=ROUNDS, scores=lines))
+    report = {"total": sum(scores), "round_scores": scores, **written.model_dump()}
+    return {"report": report, "messages": [AIMessage(report_text(report))]}
+
+
+def chitchat(state):
+    """면접 답변이 아닌 말에 짧게 답하고, 코드로 정한 상황에 맞춰 할 일을 안내합니다."""
+    if not state.get("interviewer"):
+        situation = "- 면접관을 아직 고르지 않았다. 기술, 인성, 압박 가운데 고르라고 안내한다."
+    elif state.get("input_type") == "면접관 고르기":
+        situation = "- 지원자가 면접관을 바꾸려 한다. 이 세션에서는 바꿀 수 없으니 다른 면접관으로 하려면 새 세션을 열라고 안내한다."
+    elif is_finished(state):
+        situation = "- 면접이 끝났다. 결과 리포트를 다시 보려면 '결과 보여 줘', 새로 연습하려면 새 세션을 열라고 안내한다."
+    else:
+        situation = "- 면접이 진행 중이다. 지금 질문에 답해 달라고 안내한다."
+    reply = llm.invoke(CHITCHAT_PROMPT.format(
+        company=state["company"], job=state["job"], interviewer=state.get("interviewer") or "아직 정하지 않은",
+        situation=situation, round=state.get("round", 0), rounds=ROUNDS, scores=score_list(state) or "없음",
+        text=state["messages"][-1].content)).content.strip()
+    if state.get("interviewer") and not is_finished(state) and state.get("questions"):
+        reply += f"\n\n[라운드 {state['round']}/{ROUNDS}] {state['questions'][-1]}"  # 진행 중이면 지금 질문을 다시 보입니다
+    return {"messages": [AIMessage(reply)]}
 
 
 # ── 라우팅 함수 ──────────────────────────────────────
 def route_by_type(state):
-    """고른 유형과 면접관이 있는지를 함께 보고 갈 노드를 정합니다. 5라운드 확인은 3단계에서 더합니다."""
+    """고른 유형과 State(면접관이 있는지, 5라운드가 끝났는지)를 함께 보고 갈 노드를 정합니다."""
     kind = state["input_type"]
     if not state.get("interviewer"):
         return "select_interviewer" if kind == "면접관 고르기" else "chitchat"
+    if is_finished(state):  # 끝난 뒤의 답변과 결과 요청은 저장된 리포트로, 그 밖의 말은 안내로
+        return "make_report" if kind in ("답변", "결과 요청") else "chitchat"
     return {"면접관 고르기": "chitchat",  # 세션 안에서 면접관을 바꾸지 않으므로 안내로 보냅니다
             "답변": "grade_answer",
             "결과 요청": "make_report",
             "잡담·기타": "chitchat"}[kind]
+
+
+def route_after_grade(state):
+    """5라운드 답변까지 채점했으면 결과 리포트로, 아니면 다음 질문으로 보냅니다."""
+    return "make_report" if is_finished(state) else "ask_question"
 
 
 def route_after_select(state):
@@ -196,14 +287,14 @@ def build_graph():
     graph.add_node("select_interviewer", select_interviewer)
     graph.add_node("ask_question", ask_question)
     graph.add_node("grade_answer", grade_answer)
-    for name in ("make_report", "chitchat"):
-        graph.add_node(name, placeholder(name))
+    graph.add_node("make_report", make_report)
+    graph.add_node("chitchat", chitchat)
 
     graph.add_edge(START, "classify_input")
     graph.add_conditional_edges("classify_input", route_by_type,
                                 ["select_interviewer", "grade_answer", "make_report", "chitchat"])
     graph.add_conditional_edges("select_interviewer", route_after_select, ["ask_question", END])
-    graph.add_edge("grade_answer", "ask_question")  # 3단계에서 이 자리에 route_after_grade 를 넣습니다
+    graph.add_conditional_edges("grade_answer", route_after_grade, ["ask_question", "make_report"])
     for name in ("ask_question", "make_report", "chitchat"):
         graph.add_edge(name, END)
     return graph.compile()
