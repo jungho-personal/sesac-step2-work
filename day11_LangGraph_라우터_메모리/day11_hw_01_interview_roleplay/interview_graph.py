@@ -1,6 +1,7 @@
 """면접 롤플레잉 그래프: README 의 최종 선택한 그래프 구조도(A안 분류 허브 하나)를 StateGraph 로 잇습니다.
 
 1단계: 분류 노드, 면접관 고르기 노드, 라우팅 함수 둘을 만들고 나머지 노드는 자리 표시로 둡니다.
+2단계: 면접 질문 노드와 채점 노드를 만들고 채점 뒤 다음 질문으로 잇습니다.
 """
 
 import os
@@ -10,8 +11,10 @@ from typing import Annotated, TypedDict
 from dotenv import dotenv_values
 from langchain_core.messages import AIMessage
 from langchain_typesafe import Choice, TypeSafeClassifier
+from langchain_upstage import ChatUpstage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
+from pydantic import BaseModel, Field
 
 HERE = Path(__file__).resolve().parent  # 이 과제 폴더. 실행한 위치가 아니라 이 파일 위치를 기준으로 삼습니다
 
@@ -29,6 +32,7 @@ def load_env():
 
 load_env()
 jev = TypeSafeClassifier(model="jev", api_key=os.getenv("TIMELY_API_KEY"), base_url="https://api.timelyrouter.ai")
+llm = ChatUpstage(model="solar-mini-4-5", base_url="https://api.upstage.ai/v1")  # 질문과 채점을 만드는 Solar
 
 # README 의 1단계 유형 목록(유형 이름: 정의)
 INPUT_TYPES = {
@@ -47,6 +51,54 @@ INTERVIEWERS = {
 INPUT_TYPE_CHOICE = Choice(instructions="면접 롤플레잉 앱에서 지원자가 한 이번 말은 어떤 유형인가?", criteria=INPUT_TYPES)
 INTERVIEWER_CHOICE = Choice(instructions="지원자가 이번 말로 고른 면접관은 누구인가?", criteria=INTERVIEWERS)
 
+# 면접관마다 바뀌는 [역할]의 관점과 말투
+PERSONAS = {
+    "기술": "직무 지식과 문제 해결 과정을 깊게 묻는다. 차분하고 구체적인 말투로, 어떻게와 왜를 파고든다.",
+    "인성": "가치관, 협업, 갈등 경험을 묻는다. 따뜻하고 부드러운 말투로, 경험 속 생각과 행동을 묻는다.",
+    "압박": "답변의 허점과 전제를 파고들며 침착함을 본다. 짧고 단호한 말투로 몰아붙이되 인신공격은 하지 않는다.",
+}
+QUESTION_PROMPT = """[역할]
+너는 {company} {job} 신입 채용의 {interviewer} 면접관이다. {persona}
+
+[배경]
+- 회사: {company}
+- 직무: {job}
+- 지금 라운드: {round}/5
+- 이미 한 질문: {asked}
+
+[규칙]
+- 질문은 하나만 하고 두 문장을 넘기지 않는다.
+- {company} {job} 의 실제 업무와 기술에 맞춘 질문을 한다.
+- 대화에 없는 경력이나 말을 지어내지 않는다.
+- 이미 한 질문의 주제와 핵심 개념을 다시 쓰지 말고, 직무의 다른 역량(기술, 경험, 협업, 문제 해결 등)으로 넘어간다.
+- 앞 질문의 꼬리 질문을 하지 않는다.
+- 지원자는 신입이다. 지원자가 말하지 않은 경험을 전제하지 않는다.
+
+[출력 형식]
+질문 문장만 쓴다. 인사, 설명, 번호를 붙이지 않는다."""
+GRADE_PROMPT = """너는 {company} {job} 신입 채용의 {interviewer} 면접관이다. 아래 질문에 대한 지원자의 답변을 채점한다.
+
+[점수 기준]
+1: 답하지 못했다
+2: 질문과 어긋나거나 근거가 없다
+3: 답은 했지만 구체성이 부족하다
+4: 구체적인 경험과 근거가 있다
+5: 구체적이고 {job} 직무와 이어지며 결과까지 보인다
+
+[질문]
+{question}
+
+[답변]
+{answer}"""
+
+
+class Grade(BaseModel):
+    """답변 하나의 채점 결과입니다."""
+
+    score: int = Field(ge=1, le=5, description="점수 기준에 따른 답변 점수(1~5)")
+    good: str = Field(description="답변에서 잘한 점. 답변 속 표현을 짚어 한 문장으로. 잘한 점이 없으면 '없음'")
+    improve: str = Field(description="답변에서 고칠 점. 답변 속 표현을 짚어 한 문장으로")
+
 
 class State(TypedDict):
     """면접 세션 하나의 State 입니다. 회사, 직무, 면접관은 messages 와 따로 둡니다."""
@@ -57,6 +109,9 @@ class State(TypedDict):
     interviewer: str | None  # 기술, 인성, 압박. 고르기 전에는 None
     input_type: str | None  # classify_input 이 고른 이번 말의 유형
     jev_probs: dict | None  # 마지막으로 부른 Jev 의 선택지별 확률(결과 확인용)
+    round: int  # 지금 라운드. ask_question 이 질문할 때 1 올립니다
+    questions: list[str]  # 한 질문 목록
+    scores: list[dict]  # 라운드마다 round, question, answer, score, good, improve
 
 
 def last_ai_text(state):
@@ -84,6 +139,29 @@ def select_interviewer(state):
         return {"jev_probs": answer.probabilities, "messages": [AIMessage(reply)]}
     reply = f"{answer.choice} 면접관으로 {state['company']} {state['job']} 면접을 시작합니다."
     return {"interviewer": answer.choice, "jev_probs": answer.probabilities, "messages": [AIMessage(reply)]}
+
+
+def ask_question(state):
+    """면접관의 관점과 말투로 회사와 직무에 맞는 질문 하나를 만들고 라운드를 1 올립니다."""
+    round_no = state.get("round", 0) + 1
+    asked = state.get("questions", [])
+    prompt = QUESTION_PROMPT.format(company=state["company"], job=state["job"], interviewer=state["interviewer"],
+                                    persona=PERSONAS[state["interviewer"]], round=round_no,
+                                    asked=" / ".join(asked) or "없음")
+    question = llm.invoke(prompt).content.strip()
+    return {"round": round_no, "questions": asked + [question],
+            "messages": [AIMessage(f"[라운드 {round_no}/5] {question}")]}
+
+
+def grade_answer(state):
+    """직전 질문과 내 답변을 Solar 구조화 출력으로 채점해 scores 에 더합니다."""
+    question, answer = state["questions"][-1], state["messages"][-1].content
+    grade = llm.with_structured_output(Grade).invoke(
+        GRADE_PROMPT.format(company=state["company"], job=state["job"], interviewer=state["interviewer"],
+                            question=question, answer=answer))
+    record = {"round": state["round"], "question": question, "answer": answer, **grade.model_dump()}
+    reply = f"점수 {grade.score}/5\n- 잘한 점: {grade.good}\n- 고칠 점: {grade.improve}"
+    return {"scores": state.get("scores", []) + [record], "messages": [AIMessage(reply)]}
 
 
 def placeholder(name):
@@ -116,13 +194,16 @@ def build_graph():
     graph = StateGraph(State)
     graph.add_node("classify_input", classify_input)
     graph.add_node("select_interviewer", select_interviewer)
-    for name in ("ask_question", "grade_answer", "make_report", "chitchat"):
+    graph.add_node("ask_question", ask_question)
+    graph.add_node("grade_answer", grade_answer)
+    for name in ("make_report", "chitchat"):
         graph.add_node(name, placeholder(name))
 
     graph.add_edge(START, "classify_input")
     graph.add_conditional_edges("classify_input", route_by_type,
                                 ["select_interviewer", "grade_answer", "make_report", "chitchat"])
     graph.add_conditional_edges("select_interviewer", route_after_select, ["ask_question", END])
-    for name in ("ask_question", "grade_answer", "make_report", "chitchat"):  # 2, 3단계에서 grade_answer 뒤 분기를 더합니다
+    graph.add_edge("grade_answer", "ask_question")  # 3단계에서 이 자리에 route_after_grade 를 넣습니다
+    for name in ("ask_question", "make_report", "chitchat"):
         graph.add_edge(name, END)
     return graph.compile()
