@@ -154,16 +154,17 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 
 - 노드(이름과 하는 일):
 <br>　-> classify_input: 마지막 내 말을 Jev 로 면접관 고르기, 답변, 결과 요청, 잡담·기타 가운데 하나로 고른다.
-<br>　-> select_interviewer: Jev 로 기술, 인성, 압박 면접관 가운데 하나를 골라 State 에 둔다. 면접관이 없을 때만 실행된다.
+<br>　-> select_interviewer: Jev 로 기술, 인성, 압박, 정하지 않음 가운데 하나를 고른다. 골랐으면 State 에 두고, 정하지 않았으면 셋 가운데 고르라고 안내한다. 면접관이 없을 때만 실행된다.
 <br>　-> ask_question: 고른 면접관의 관점과 말투로 회사와 직무에 맞는 질문 하나를 하고 라운드를 하나 올린다.
 <br>　-> grade_answer: 방금 질문과 내 답변을 Solar 구조화 출력으로 채점해 점수(1~5), 잘한 점, 고칠 점을 남긴다.
 <br>　-> make_report: 총점은 라운드 점수를 코드로 더하고, 강점, 약점, 다음에 연습할 것은 Solar 구조화 출력으로 만든다.
 <br>　-> route_after_grade(라우팅 함수): 채점이 5개 미만이면 ask_question, 5개면 make_report 로 보낸다.
+<br>　-> route_after_select(라우팅 함수): select_interviewer 가 면접관을 골랐으면 ask_question, 정하지 않았으면 END 로 보낸다.
 <br>　-> chitchat: 면접과 관계없는 말에 짧게 답하고 지금 질문으로 돌아오게 한다. 면접관을 아직 고르지 않았거나, 이미 고른 뒤 다시 고르려 하거나, 5라운드가 끝난 뒤의 말에는 할 일을 안내한다.
 <br>　-> route_by_type(라우팅 함수): 고른 유형과 State(면접관이 있는지, 5라운드가 끝났는지)를 함께 보고 갈 노드를 정한다. 면접관이 없으면 면접관 고르기만 select_interviewer 로, 나머지는 chitchat 으로 보낸다. 면접 중에 면접관을 다시 고르려 하면 chitchat 으로, 5라운드가 끝난 뒤의 답변과 결과 요청은 make_report 로, 그 밖의 말은 chitchat 으로 보낸다.
 - 엣지(START 부터 END 까지 어떻게 잇는지, 조건 분기가 어디서 갈리는지):
 <br>　-> START → classify_input → route_by_type 에서 네 갈래로 갈린다.
-<br>　-> 면접관 고르기 → select_interviewer → ask_question → END
+<br>　-> 면접관 고르기 → select_interviewer → route_after_select 에서 두 갈래로 갈린다: 골랐으면 ask_question → END, 정하지 않았으면 END
 <br>　-> 답변 → grade_answer → route_after_grade 에서 두 갈래로 갈린다: 5라운드 전이면 ask_question → END, 5라운드가 끝났으면 make_report → END
 <br>　-> 결과 요청 → make_report → END
 <br>　-> 잡담·기타 → chitchat → END
@@ -173,24 +174,39 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 
 ### 1단계 분류 노드와 면접관 고르기
 - 상세 설계:
+<br>　-> State: messages(add_messages), company, job, interviewer(없으면 None), input_type. 라운드와 점수는 2, 3단계에서 더한다.
+<br>　-> classify_input: 직전 면접관 질문과 이번 말을 Jev Choice 에 넘겨 README 유형 넷 가운데 하나를 input_type 에 둔다.
+<br>　-> route_by_type: 면접관이 없으면 면접관 고르기만 select_interviewer, 나머지는 chitchat. 면접관이 있으면 면접관 고르기는 chitchat, 답변은 grade_answer, 결과 요청은 make_report, 잡담·기타는 chitchat.
+<br>　-> select_interviewer: Jev Choice(기술, 인성, 압박, 정하지 않음)로 고르고, route_after_select 가 골랐으면 ask_question, 아니면 END 로 보낸다.
+<br>　-> ask_question, grade_answer, make_report, chitchat 은 자리 표시 노드로 두고 END 로 잇는다.
 - 에이전트 추천과 근거:
+<br>　-> 과제 네 문장은 모두 의도한 유형으로 확률 1.0 이 나왔다.
+<br>　-> 면접관 Choice 는 면접관을 말하지 않은 문장에도 하나를 고른다('면접 시작해 줘' → 인성 0.64, '결과 보여 줘' → 기술 0.48). 세션 안에서 면접관을 바꿀 수 없으니 정하지 않음 선택지와 분기를 두자고 추천했다.
+<br>　-> '개발 지식 위주로 물어봐 줘' 는 잡담·기타 0.67 로 가서, 면접관 고르기 정의에 질문 성격을 말하는 것을 넣자고 추천했다.
 - 내 의견:
+<br>　-> 한 세션 안에서 면접관을 바꿀 수 없기 때문에, '면접 시작해 줘'처럼 면접관을 말하지 않았는데 인성(0.64)으로 굳어지는 것은 받아들이기 어렵다고 생각했다.
+<br>　-> 확률 기준(예: 0.8 미만이면 다시 묻기)은 숫자를 정할 근거가 없어서, 선택지에 정하지 않음을 더해 Jev 가 직접 고르게 하는 쪽이 더 분명하다고 봤다.
+<br>　-> 분기가 하나 늘어도 노드는 그대로이고, 면접관을 다시 묻는 상황이 그래프에 드러나는 편이 낫다고 생각했다.
+<br>　-> '지금 몇 라운드야?' 같은 말은 리포트를 만들 일이 아니어서, 결과 요청으로 보내지 않고 chitchat 이 State 를 보고 답하게 하는 게 맞다고 봤다.
 - 최종 결정과 이유:
+<br>　-> 면접관 Choice 에 정하지 않음을 더하고 select_interviewer 뒤에 route_after_select 를 둬, 골랐을 때만 ask_question 으로 가게 했다. 잘못 정해진 면접관을 세션 안에서 되돌릴 수 없기 때문이다.
+<br>　-> 면접관 고르기 정의에 질문 성격이나 말투를 말하는 것도 넣었다. '개발 지식 위주로 물어봐 줘' 가 잡담·기타(0.67)로 간 결과를 바로잡기 위해서다.
+<br>　-> 그래프 확인 때 '면접 시작해 줘' 가 실제로 정하지 않음으로 가는지 보고, 아니면 선택지 설명을 고친다.
 
 유형은 1단계 분류 확인 전에 최종 선택한 그래프 구조도의 갈래에 맞춰 먼저 적습니다. 유형 수는 내가 정하고, 줄이 부족하면 같은 형식으로 줄을 더합니다.
 
-1. 유형 이름:
-   - 정의:
-   - 갈 노드:
-2. 유형 이름:
-   - 정의:
-   - 갈 노드:
-3. 유형 이름:
-   - 정의:
-   - 갈 노드:
-4. 유형 이름:
-   - 정의:
-   - 갈 노드:
+1. 유형 이름: 면접관 고르기
+   - 정의: 기술, 인성, 압박 가운데 어떤 면접관과 면접할지 고르거나, 원하는 질문 성격이나 말투(기술 위주로, 세게 등)를 말하거나, 면접을 시작하자는 말   
+   - 갈 노드: select_interviewer (면접관이 이미 있으면 chitchat)
+2. 유형 이름: 답변
+   - 정의: 면접관의 질문에 대한 대답. '잘 모르겠습니다'처럼 짧거나 모른다고 하는 대답도 포함
+   - 갈 노드: grade_answer (면접관이 없으면 chitchat, 5라운드가 끝났으면 make_report)
+3. 유형 이름: 결과 요청
+   - 정의: 점수, 총점, 결과 리포트, 지금까지의 평가를 보여 달라는 말
+   - 갈 노드: make_report (면접관이 없으면 chitchat)
+4. 유형 이름: 잡담·기타
+   - 정의: 면접과 관계없는 말이나 위 세 유형에 들지 않는 말
+   - 갈 노드: chitchat
 
 ### 2단계 면접 질문과 채점
 - 상세 설계:
