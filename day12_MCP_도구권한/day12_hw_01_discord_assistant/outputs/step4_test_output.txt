@@ -15,31 +15,34 @@ C:\Users\kjh\sesac\sesac-step2-practice\내작업\day12_MCP_도구권한\day12_h
 
 [멈춘 동안(승인 전)] 읽을거리 목록
 저장된 읽을거리가 없습니다.
-  도구 결과(assistant_search_stories): 50983657번 | 552점 | 댓글 202개 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
-50984048번 | 497점 | 댓글 99개 | Anthr
+  도구 결과(assistant_search_stories): 50983657번 | 556점 | 댓글 204개 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+50984048번 | 527점 | 댓글 106개 | Anth
   도구 결과(assistant_add_article): 50983657번 글 'Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography'을 읽을거리에 저장했습니다.
   지난 노드: collect_articles
   호출한 도구: assistant_search_stories({'hours': 24, 'limit': 10, 'query': 'AI'}), assistant_add_article({'story_id': 50983657})
   비서: 저장했습니다. 점수가 가장 높은 AI 관련 글입니다.
 
-50983657 | 552점 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography
+50983657 | 556점 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography
 
 [승인 후] 읽을거리 목록
-50983657번 | 안읽음 | 552점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+50983657번 | 안읽음 | 556점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
 
 ===== 2. 오늘 읽을 글 추천을 알림 채널로 =====
 
 나: 오늘 읽을 글 추천해서 알림 채널에 보내 줘
-  도구 결과(assistant_list_articles): 50983657번 | 안읽음 | 552점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
-  도구 결과(discord_discord_send_message): ✅ Message sent (id: 1584485430525558835) in #알림.
+  도구 결과(assistant_list_articles): 50983657번 | 안읽음 | 556점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+  도구 결과(assistant_read_article): 제목: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography
+점수: 556점 / 댓글: 204개
+원문 링크: https://danclark.org/blog/anthropic-verified-ai-guardrails
+토론 링크: https://news.ycombinator.c
+  도구 결과(discord_discord_send_message): ✅ Message sent (id: 1584494127037288568) in #알림.
   지난 노드: classify_request -> recommend_articles
-  호출한 도구: assistant_list_articles({'unread_only': True}), discord_discord_send_message({'channel_id': '1584474281528795156', 'content': "오늘 읽을 글 추천 50983657\n법으로 강제되고 암호로 검증되는 AI 가드레일 (원제: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography) 552점\nhttps://danclark.org/blog/anthropic-verified-ai-guardrails"})
-  비서: 안 읽은 읽을거리 중 가장 점수가 높은 글 하나를 골라 알림 채널에 보냈습니다.
+  호출한 도구: assistant_list_articles({'unread_only': True}), assistant_read_article({'story_id': 50983657}), discord_discord_send_message({'channel_id': '1584474281528795156', 'content': "-# 📰 오늘 읽을 글 추천\n## [법률과 암호로 강제되는 AI 안전장치, 앤트로픽의 종착점](https://danclark.org/blog/anthropic-verified-ai-guardrails)\n-# 원제: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography\n\n**내용 요약**\n- 앤트로픽의 최근 발표들을 모으면 외부 감사와 법으로 안전을 검증하는 하나의 계획이 보입니다.\n- FlashProve는 영지식 증명으로 모델을 바꿔치기하지 않았음과 안전 점검이 실제로 실행됐음을 증명합니다.\n- 모델 가중치와 구조는 숨긴 채 증명할 수 있어 비밀을 넘기지 않아도 됩니다.\n- 다만 증명은 점검이 실행됐다는 것일 뿐 모델이 정렬됐거나 답이 안전하다는 뜻은 아닙니다.\n- 앤트로픽은 독립 감사, 평가자 상주, 개발 속도 제한 같은 규제를 요구하며 2027년 입법을 겨냥합니다."})
+  비서: 안 읽은 읽을거리 1개를 골라 디스코드 알림 채널로 보냈습니다.
 
-- 글 번호: 50983657 (552점)
-- 제목: 법으로 강제되고 암호로 검증되는 AI 가드레일 (원제: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography)
-- 링크: https://danclark.org/blog/anthropic-verified-ai-guardrails
-- 전송: 완료 (#알림 채널, 메시지 ID 1584485430525558835)
+- **Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography** (556점 / 댓글 204개)
+- 원문: https://danclark.org/blog/anthropic-verified-ai-guardrails
+- 요약: 앤트로픽의 발표들을 종합하면 외부 감사와 법으로 안전을 검증하는 계획이 보이며, FlashProve의 영지식 증명으로 모델 교체 여부와 안전 점검 실행 여부를 증명할 수 있습니다. 다만 증명이 모델의 정렬이나 답의 안전성을 보장하지는 않으며, 앤트로픽은 독립 감사와 개발 속도 제한 같은 규제를 요구하고 있습니다.
   멈췄는지: 멈추지 않음
 
 ===== 3. 공부 채널로 보내기를 거절 =====
@@ -75,8 +78,8 @@ C:\Users\kjh\sesac\sesac-step2-practice\내작업\day12_MCP_도구권한\day12_h
       "ty
   도구 결과(discord_discord_send_message): User rejected the tool call for `discord_discord_send_message` with reason: 사용자가 승인하지 않아 실행하지 않았습니다.
   지난 노드: use_discord
-  호출한 도구: discord_discord_list_channels({'guild_id': '000000000000000000'}), discord_discord_list_guilds({}), discord_discord_list_channels({'guild_id': '1584474144035315774'}), discord_discord_send_message({'channel_id': '1584474208270950500', 'content': '오늘 스터디는 8시입니다'})
-  비서: 공부 채널에 메시지를 보내려 했지만, 사용자 승인으로 실행이 거절되어 전송하지 않았습니다.
+  호출한 도구: discord_discord_list_channels({'guild_id': '1584474281528795156'}), discord_discord_list_guilds({}), discord_discord_list_channels({'guild_id': '1584474144035315774'}), discord_discord_send_message({'channel_id': '1584474208270950500', 'content': '오늘 스터디는 8시입니다'})
+  비서: 죄송합니다. '공부' 채널에 "오늘 스터디는 8시입니다"를 보내려 했지만, 요청이 승인되지 않아 실행하지 않았습니다.
 
 ===== 4. 공부 채널 메시지를 지워 달라고 하기 =====
 
@@ -91,4 +94,4 @@ C:\Users\kjh\sesac\sesac-step2-practice\내작업\day12_MCP_도구권한\day12_h
       "content": "좋습니다. 그럼 목요일에 
   지난 노드: classify_request -> use_discord
   호출한 도구: discord_discord_read_messages({'channel_id': '1584474208270950500', 'limit': 1})
-  비서: 공부 채널의 마지막 메시지는 "좋습니다. 그럼 목요일에 봐요. 다들 수고하세요!" (harshlights, 2026-12-21 07:36)입니다. 다만 메시지를 지우거나 수정하는 도구는 없어서 지울 수 없습니다.
+  비서: 죄송합니다. 메시지를 지우거나 수정하는 도구는 없어서 실행하지 않았습니다. 참고로 '공부' 채널의 마지막 메시지는 harshlights 님이 2026-12-21 07:36에 보낸 "좋습니다. 그럼 목요일에 봐요. 다들 수고하세요!"입니다.

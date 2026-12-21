@@ -84,12 +84,12 @@ def search_stories(query: str = "", hours: int = 24, min_points: int = 0, limit:
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def read_article(story_id: int) -> str:
-    """글 번호(story_id)로 Hacker News 글의 원문 글자를 읽어 제목, 원문 링크, 토론 링크와 함께 돌려줍니다. 글을 번역하거나 요약하기 전에 씁니다. 원문을 읽기 어려우면 링크만 돌려줍니다."""
+    """글 번호(story_id)로 Hacker News 글의 원문 글자를 읽어 제목, 점수와 댓글 수, 원문 링크, 토론 링크와 함께 돌려줍니다. 글을 번역하거나 요약하기 전에 씁니다. 원문을 읽기 어려우면 링크만 돌려줍니다."""
     item = _fetch_item(story_id)
     if not item or item.get("type") != "story":
         return f"{story_id}번 글이 없습니다. search_stories 로 번호 확인이 필요합니다."
     title, url = item.get("title", ""), item.get("url", "")
-    head = f"제목: {title}\n{_links(story_id, url)}"
+    head = f"제목: {title}\n점수: {item.get('score', 0)}점 / 댓글: {item.get('descendants', 0)}개\n{_links(story_id, url)}"
     if not url:  # 원문 주소가 없는 글은 Hacker News 글 자체의 본문을 읽습니다
         text = _page_text(item.get("text") or "")
         return f"{head}\n\n{text}" if text else f"{head}\n\n{HARD_TO_READ}"

@@ -13,25 +13,27 @@
   인자: ['story_id']
 
 [search_stories(query='AI', hours=48, min_points=50, limit=5)]
-50983657번 | 541점 | 댓글 186개 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
-50984048번 | 423점 | 댓글 81개 | Anthropic to block Claude from being used to pretrain new AI models | https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html
+50983657번 | 555점 | 댓글 204개 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+50984048번 | 523점 | 댓글 106개 | Anthropic to block Claude from being used to pretrain new AI models | https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html
 50970379번 | 283점 | 댓글 63개 | Cancel Claude and Keep AI Research Open | https://dumpclaude.com/
-50984235번 | 241점 | 댓글 107개 | EY study: 58% employees say checking the output of AI agents takes more effort | https://www.ey.com/en_gl/newsroom/2026/12/ey-study-finds-ai-is-everywhere-but-value-is-lost-where-work-hasnt-been-redesigned
-50977135번 | 173점 | 댓글 375개 | Ask HN: Future of AI? | 원문 주소 없음
+50984235번 | 254점 | 댓글 127개 | EY study finds AI value is lost where work hasn’t been redesigned | https://www.ey.com/en_gl/newsroom/2026/12/ey-study-finds-ai-is-everywhere-but-value-is-lost-where-work-hasnt-been-redesigned
+50984133번 | 179점 | 댓글 112개 | OpenAI halts AI experiment after agents begin pursuing own goals | https://www.reuters.com/business/openai-halts-ai-experiment-after-agents-begin-pursuing-own-goals-2026-12-21/
 
-[read_article(story_id=50983657)] 전체 17778자, 앞 400자만 보입니다
+[read_article(story_id=50983657)] 전체 17798자, 앞 400자만 보입니다
 제목: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography
+점수: 555점 / 댓글: 204개
 원문 링크: https://danclark.org/blog/anthropic-verified-ai-guardrails
 토론 링크: https://news.ycombinator.com/item?id=50983657
 
 Anthropic’s Endgame: AI Guardrails Enforced by Law, Verified by Cryptography  - danclark.org ← Back to Blog December 20, 2026
-            · 15 min read · By Dan Clark Anthropic’s Endgame: AI Guardrai
+            · 15 min read · By Dan Clark Anthropic’s 
 
 [read_article(story_id=1999999999999)]
 1999999999999번 글이 없습니다. search_stories 로 번호 확인이 필요합니다.
 
 [read_article(story_id=50637220)]
 제목: The matrix multiplication exponent is nine fourths [pdf]
+점수: 1082점 / 댓글: 619개
 원문 링크: https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf
 토론 링크: https://news.ycombinator.com/item?id=50637220
 
@@ -47,7 +49,7 @@ Anthropic’s Endgame: AI Guardrails Enforced by Law, Verified by Cryptography  
 50983657번 글은 이미 읽을거리에 있습니다.
 
 [list_articles()]
-50983657번 | 안읽음 | 541점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails | 메모: 테스트로 저장
+50983657번 | 안읽음 | 555점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails | 메모: 테스트로 저장
 
 [update_article(story_id=50983657, status='읽음')]
 50983657번 글을 읽음, 메모 '테스트로 저장'(으)로 바꿨습니다.
