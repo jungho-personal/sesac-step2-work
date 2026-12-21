@@ -48,18 +48,22 @@ def outside_alert_channel(request):
     return str(request.tool_call["args"].get("channel_id")) != alert_channel  # 모델이 보낸 인자의 채널 id 와 비교합니다
 
 
-def make_interrupt_on(tool_names):
-    """승인 미들웨어에 넘길 interrupt_on 을 만듭니다. tool_names 는 에이전트에 넘긴 도구 이름들입니다.
+def check_policy_names(all_tool_names):
+    """정책표에서 쓰기로 한 도구 이름이 서버가 내놓은 도구에 모두 있는지 확인합니다.
 
-    interrupt_on 의 이름이 실제 도구 이름과 한 글자라도 다르면(서버 이름을 빼먹는 등) 미들웨어는 오류 없이 그 줄을 무시해
-    승인 없이 실행합니다. 그래서 이름이 tool_names 에 모두 있는지 먼저 확인합니다.
+    interrupt_on 의 이름이 실제 도구 이름과 한 글자라도 다르면(서버 이름을 빼먹는 등) 승인 미들웨어는 오류 없이 그 줄을 무시해
+    승인 없이 실행합니다. 그래서 그래프를 만들기 전에 이름부터 확인합니다.
     """
+    missing = [name for name in ALLOWED_NAMES if name not in all_tool_names]
+    if missing:
+        raise ValueError(f"정책표의 도구 이름이 서버가 내놓은 도구에 없습니다: {missing}")
+
+
+def make_interrupt_on(tool_names):
+    """승인 미들웨어에 넘길 interrupt_on 을 만듭니다. tool_names(그 에이전트에 넘긴 도구 이름들)에 있는 도구만 담습니다."""
     interrupt_on = {name: dict(DECISIONS) for name in APPROVAL_NAMES}  # 부를 때마다 멈춥니다
     interrupt_on[SEND_TOOL] = {**DECISIONS, "when": outside_alert_channel}  # when 이 참일 때만 멈춥니다
-    missing = [name for name in interrupt_on if name not in tool_names]
-    if missing:
-        raise ValueError(f"interrupt_on 의 도구 이름이 넘긴 도구에 없습니다: {missing}")
-    return interrupt_on
+    return {name: config for name, config in interrupt_on.items() if name in tool_names}
 
 
 def approval_middleware(tool_names):

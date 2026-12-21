@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))  # 과제 폴더의 모듈을 가져오려고 경�
 from langchain.mcp import MCPAdapter  # noqa: E402
 
 from mcp_group import make_group  # noqa: E402
-from policy import BLOCKED_NAMES, POLICY, SEND_TOOL, approval_middleware, make_interrupt_on, pick_tools  # noqa: E402
+from policy import BLOCKED_NAMES, POLICY, SEND_TOOL, approval_middleware, check_policy_names, pick_tools  # noqa: E402
 
 STUDY_CHANNEL_ID = "1584474208270950500"  # 2단계 테스트 출력에서 본 공부 채널 id(알림 채널이 아닌 채널의 예)
 
@@ -37,6 +37,7 @@ async def main():
     """두 서버를 묶어 도구를 받고, 정책표대로 고른 결과를 출력합니다."""
     async with MCPAdapter(make_group()) as adapter:
         all_tools = await adapter.list_tools()  # 두 서버의 도구를 서버 이름이 붙은 LangChain 도구로 받습니다
+    check_policy_names([tool.name for tool in all_tools])  # 정책표의 이름이 실제 도구에 모두 있는지 먼저 확인합니다
     tools = pick_tools(all_tools)
     names = [tool.name for tool in tools]
 
@@ -69,7 +70,7 @@ async def main():
     print("\n이름 확인: interrupt_on 에 서버 이름이 빠진 이름을 넣으면")
     print("- 미들웨어가 add_article 로 설정을 찾은 결과:", middleware.interrupt_on.get("add_article"), "(없어서 멈추지 않고 그대로 실행됩니다)")
     try:
-        make_interrupt_on([name.removeprefix("assistant_") for name in names])  # 서버 이름을 뺀 이름으로 검사해 봅니다
+        check_policy_names([tool.name.removeprefix("assistant_") for tool in all_tools])  # 서버 이름이 빠진 도구 목록으로 검사해 봅니다
     except ValueError as error:
         print("- 내 코드의 이름 검사:", error)
 

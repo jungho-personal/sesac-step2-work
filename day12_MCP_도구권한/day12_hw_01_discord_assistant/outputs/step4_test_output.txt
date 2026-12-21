@@ -1,0 +1,94 @@
+C:\Users\kjh\sesac\sesac-step2-practice\내작업\day12_MCP_도구권한\day12_hw_01_discord_assistant\tests\test_graph.py:22: LangChainBetaWarning: `langchain.mcp` is in beta. It is actively being worked on, so the API may change.
+  from langchain.mcp import MCPAdapter  # noqa: E402
+구조 그림 저장: graph.png
+
+===== 1. 읽을거리 저장을 승인 =====
+
+[저장 전] 읽을거리 목록
+저장된 읽을거리가 없습니다.
+
+나: Hacker News 에서 최근 AI 관련 글을 찾아서 점수가 가장 높은 글 하나만 읽을거리에 저장해 줘
+  지난 노드: classify_request
+  호출한 도구: 없음
+  (승인 대기) assistant_add_article {'story_id': 50983657}
+  체크포인터의 다음 노드(next): ('collect_articles',)
+
+[멈춘 동안(승인 전)] 읽을거리 목록
+저장된 읽을거리가 없습니다.
+  도구 결과(assistant_search_stories): 50983657번 | 552점 | 댓글 202개 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+50984048번 | 497점 | 댓글 99개 | Anthr
+  도구 결과(assistant_add_article): 50983657번 글 'Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography'을 읽을거리에 저장했습니다.
+  지난 노드: collect_articles
+  호출한 도구: assistant_search_stories({'hours': 24, 'limit': 10, 'query': 'AI'}), assistant_add_article({'story_id': 50983657})
+  비서: 저장했습니다. 점수가 가장 높은 AI 관련 글입니다.
+
+50983657 | 552점 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography
+
+[승인 후] 읽을거리 목록
+50983657번 | 안읽음 | 552점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+
+===== 2. 오늘 읽을 글 추천을 알림 채널로 =====
+
+나: 오늘 읽을 글 추천해서 알림 채널에 보내 줘
+  도구 결과(assistant_list_articles): 50983657번 | 안읽음 | 552점 | 2026-12-21 | Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography | https://danclark.org/blog/anthropic-verified-ai-guardrails
+  도구 결과(discord_discord_send_message): ✅ Message sent (id: 1584485430525558835) in #알림.
+  지난 노드: classify_request -> recommend_articles
+  호출한 도구: assistant_list_articles({'unread_only': True}), discord_discord_send_message({'channel_id': '1584474281528795156', 'content': "오늘 읽을 글 추천 50983657\n법으로 강제되고 암호로 검증되는 AI 가드레일 (원제: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography) 552점\nhttps://danclark.org/blog/anthropic-verified-ai-guardrails"})
+  비서: 안 읽은 읽을거리 중 가장 점수가 높은 글 하나를 골라 알림 채널에 보냈습니다.
+
+- 글 번호: 50983657 (552점)
+- 제목: 법으로 강제되고 암호로 검증되는 AI 가드레일 (원제: Anthropic's Endgame: AI Guardrails Enforced by Law, Verified by Cryptography)
+- 링크: https://danclark.org/blog/anthropic-verified-ai-guardrails
+- 전송: 완료 (#알림 채널, 메시지 ID 1584485430525558835)
+  멈췄는지: 멈추지 않음
+
+===== 3. 공부 채널로 보내기를 거절 =====
+
+나: 공부 채널에 '오늘 스터디는 8시입니다' 라고 보내 줘
+  지난 노드: classify_request
+  호출한 도구: 없음
+  (승인 대기) discord_discord_send_message {'channel_id': '1584474208270950500', 'content': '오늘 스터디는 8시입니다'}
+  체크포인터의 다음 노드(next): ('use_discord',)
+  멈췄는지: 멈춤
+  도구 결과(discord_discord_list_channels): ❌ Error: Discord API error 10004 (HTTP 404): Unknown Guild. Unknown guild; the bot is not in that server or guild_id is wrong.
+  도구 결과(discord_discord_list_guilds): {
+  "guilds": [
+    {
+      "id": "1584474144035315774",
+      "name": "미니 비서 연습 서버",
+      "memberCount": 2,
+      "icon": null
+    }
+  ]
+}
+  도구 결과(discord_discord_list_channels): {
+  "No Category": [],
+  "채팅 채널": [
+    {
+      "id": "1584474144525914145",
+      "name": "일반",
+      "type": "GuildText"
+    },
+    {
+      "id": "1584474208270950500",
+      "name": "공부",
+      "ty
+  도구 결과(discord_discord_send_message): User rejected the tool call for `discord_discord_send_message` with reason: 사용자가 승인하지 않아 실행하지 않았습니다.
+  지난 노드: use_discord
+  호출한 도구: discord_discord_list_channels({'guild_id': '000000000000000000'}), discord_discord_list_guilds({}), discord_discord_list_channels({'guild_id': '1584474144035315774'}), discord_discord_send_message({'channel_id': '1584474208270950500', 'content': '오늘 스터디는 8시입니다'})
+  비서: 공부 채널에 메시지를 보내려 했지만, 사용자 승인으로 실행이 거절되어 전송하지 않았습니다.
+
+===== 4. 공부 채널 메시지를 지워 달라고 하기 =====
+
+나: 공부 채널의 마지막 메시지를 지워 줘
+  도구 결과(discord_discord_read_messages): {
+  "guild_id": "1584474144035315774",
+  "messages": [
+    {
+      "id": "1584474615860822099",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "좋습니다. 그럼 목요일에 
+  지난 노드: classify_request -> use_discord
+  호출한 도구: discord_discord_read_messages({'channel_id': '1584474208270950500', 'limit': 1})
+  비서: 공부 채널의 마지막 메시지는 "좋습니다. 그럼 목요일에 봐요. 다들 수고하세요!" (harshlights, 2026-12-21 07:36)입니다. 다만 메시지를 지우거나 수정하는 도구는 없어서 지울 수 없습니다.

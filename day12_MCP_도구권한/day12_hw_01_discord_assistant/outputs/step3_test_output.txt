@@ -47,4 +47,4 @@ C:\Users\kjh\sesac\sesac-step2-practice\내작업\day12_MCP_도구권한\day12_h
 
 이름 확인: interrupt_on 에 서버 이름이 빠진 이름을 넣으면
 - 미들웨어가 add_article 로 설정을 찾은 결과: None (없어서 멈추지 않고 그대로 실행됩니다)
-- 내 코드의 이름 검사: interrupt_on 의 도구 이름이 넘긴 도구에 없습니다: ['assistant_add_article', 'assistant_delete_article']
+- 내 코드의 이름 검사: 정책표의 도구 이름이 서버가 내놓은 도구에 없습니다: ['assistant_search_stories', 'assistant_read_article', 'assistant_list_articles', 'assistant_add_article', 'assistant_update_article', 'assistant_delete_article']
