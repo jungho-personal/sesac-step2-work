@@ -1,0 +1,138 @@
+묶은 도구 33 개
+- assistant_search_stories (읽기 전용 표시: True, 파괴 표시: None)
+- assistant_read_article (읽기 전용 표시: True, 파괴 표시: None)
+- assistant_add_article (읽기 전용 표시: False, 파괴 표시: False)
+- assistant_list_articles (읽기 전용 표시: True, 파괴 표시: None)
+- assistant_update_article (읽기 전용 표시: False, 파괴 표시: False)
+- assistant_delete_article (읽기 전용 표시: False, 파괴 표시: True)
+- discord_discord_list_guilds (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_get_guild_info (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_list_channels (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_find_channel_by_name (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_read_messages (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_send_message (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_reply_message (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_edit_message (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_add_reaction (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_list_channel_threads (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_create_thread (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_add_thread_member (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_remove_thread_member (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_bulk_delete_messages (읽기 전용 표시: False, 파괴 표시: True)
+- discord_discord_send_embed (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_edit_embed (읽기 전용 표시: False, 파괴 표시: True)
+- discord_discord_send_multiple_embeds (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_delete_message (읽기 전용 표시: False, 파괴 표시: True)
+- discord_discord_pin_message (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_search_messages (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_search_guild_messages (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_crosspost_message (읽기 전용 표시: False, 파괴 표시: False)
+- discord_discord_remove_reactions (읽기 전용 표시: False, 파괴 표시: True)
+- discord_discord_get_reactions (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_get_message_attachments (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_fetch_pinned_messages (읽기 전용 표시: True, 파괴 표시: None)
+- discord_discord_forward_message (읽기 전용 표시: False, 파괴 표시: False)
+모든 도구 이름이 서버 이름으로 시작: True 
+
+서버: 미니 비서 연습 서버 (id 1584474144035315774)
+텍스트 채널
+- 일반: 1584474144525914145
+- 공부: 1584474208270950500
+- 알림: 1584474281528795156
+
+공부 채널의 최근 메시지 10개
+{
+  "guild_id": "1584474144035315774",
+  "messages": [
+    {
+      "id": "1584474527466000580",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "저는 검색 품질을 Recall@k 로 재는 글을 읽었어요. k 를 5로 두는 게 보통이라고 합니다.",
+      "timestamp": "2026-12-21T07:36:05.461Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474536122916956",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "골든셋은 몇 문항 정도 만들면 될까요? 30문항으로 시작해도 충분한지 궁금합니다.",
+      "timestamp": "2026-12-21T07:36:07.525Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474545115627542",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "30문항이면 경향은 보인다고 들었어요. 대신 질문 유형을 골고루 섞는 게 중요하다고 합니다.",
+      "timestamp": "2026-12-21T07:36:09.669Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474553860620289",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "하이브리드 검색을 붙였더니 키워드가 들어간 질문에서 정답률이 꽤 올랐습니다.",
+      "timestamp": "2026-12-21T07:36:11.754Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474562517667916",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "리랭커는 어떤 걸 쓰셨나요? 속도가 느려지지 않았는지도 궁금해요.",
+      "timestamp": "2026-12-21T07:36:13.818Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474575549505581",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "상위 20개만 다시 순위를 매기게 했더니 응답이 1초 정도 늘었습니다.",
+      "timestamp": "2026-12-21T07:36:16.925Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474584650879038",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "다음 모임은 목요일 저녁 8시에 온라인으로 하겠습니다.",
+      "timestamp": "2026-12-21T07:36:19.095Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474593366646917",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "목요일 전까지 각자 평가 결과 표를 한 장으로 정리해 오면 좋겠어요.",
+      "timestamp": "2026-12-21T07:36:21.173Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474606683820035",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "참고로 요즘 Hacker News 에 에이전트 평가 글이 자주 올라오니 시간 될 때 한 번씩 보세요.",
+      "timestamp": "2026-12-21T07:36:24.348Z",
+      "attachments": 0,
+      "pinned": false
+    },
+    {
+      "id": "1584474615860822099",
+      "author": "harshlights",
+      "author_id": "345457515112169483",
+      "content": "좋습니다. 그럼 목요일에 봐요. 다들 수고하세요!",
+      "timestamp": "2026-12-21T07:36:26.536Z",
+      "attachments": 0,
+      "pinned": false
+    }
+  ]
+}

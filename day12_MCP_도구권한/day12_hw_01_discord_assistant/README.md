@@ -258,11 +258,28 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 
 | 서버 | 링크 | 믿을 만한지(공식 여부, 최근 릴리스, 라이선스, 내려받기 수) | 위험한 도구와 끄는 방법 | 토큰 받는 방법 |
 |---|---|---|---|---|
-| | | | | |
+| PaSympa/discord-mcp | github.com/PaSympa/discord-mcp, npmjs.com/package/@pasympa/discord-mcp | 공식 아님(개인 개발자). 2.7.1(2026-12-07), MIT, 별 51, 주간 내려받기 1,438회 | 도구 108개. DISCORD_MCP_TOOLSETS 로 툴셋을 골라 27개만 남길 수 있음. 남는 위험 도구는 메시지 삭제, 일괄 삭제 | 환경 변수 DISCORD_TOKEN |
+| barryyip0625/mcp-discord | github.com/barryyip0625/mcp-discord, npmjs.com/package/mcp-discord | 공식 아님(개인 개발자). 1.5.4(2026-11-26), MIT, 별 119, 주간 내려받기 2,410회 | 도구 52개가 모두 넘어옴. 채널, 메시지, 역할 삭제와 웹후크 도구 포함. 끄는 기능 없음 | 환경 변수 DISCORD_TOKEN |
+| SaseQ/discord-mcp | github.com/SaseQ/discord-mcp | 공식 아님(개인 개발자). 1.0.0(2026-03-16), MIT, 별 662. Docker 나 Java 17 필요 | 도구 81개. 추방, 차단, 채널 삭제 포함. 끄는 기능 없음 | 환경 변수 DISCORD_TOKEN |
+| hanweg/mcp-discord | github.com/hanweg/mcp-discord, pypi.org/project/mcp-discord | 공식 아님(개인 개발자). 0.1.0(2025-04-11) 하나뿐, MIT, 별 169. 1년 반쯤 멈춤 | 도구 15개. 채널 삭제, 메시지 삭제 포함. 끄는 기능 없음 | 환경 변수 DISCORD_TOKEN |
+| v-3/discordmcp | github.com/v-3/discordmcp | 공식 아님. 패키지와 릴리스 없음, 마지막 푸시 2025-01, 별 250 | 도구 2개(읽기, 보내기)뿐이라 위험 도구 없음 | 환경 변수 DISCORD_TOKEN |
 
 - 에이전트 추천과 근거:
+<br>　-> PaSympa/discord-mcp 2.7.1 을 추천했다. 후보 다섯 가운데 서버 설정으로 도구를 줄일 수 있는 것은 이것뿐이고, DISCORD_MCP_TOOLSETS 를 discovery,messages 로 두면 108개가 27개로 줄어든다.
+<br>　-> 모든 도구에 읽기 전용 표시와 파괴 표시가 달려 있어 3단계 정책표를 표시만 보고 만들 수 있다고 봤다. 나머지 후보 넷은 표시가 없다.
+<br>　-> SaseQ 는 Docker 나 Java 가 필요한데 내 컴퓨터에 둘 다 없었고, hanweg 는 읽은 결과에 메시지 id 가 없어 반응을 달 수 없으며, v-3 는 반응 도구가 없어 뺐다.
+<br>　-> 두 서버를 ClientGroup 으로 묶으니 도구 33개가 모두 서버 이름으로 시작했고, 디스코드 도구는 108개 가운데 27개만 넘어왔다.
+<br>　-> Message Content intent 를 켜기 전에는 로그인이 Used disallowed intents 로 실패했고, 서버 설정으로 그 intent 를 끄면 메시지 내용이 모두 빈 글로 왔다. 포털에서 켠 뒤 공부 채널 메시지 10개가 내용까지 읽혔다.
+<br>　-> Windows 에서 npx 명령이 cmd /c 없이 그대로 떴다.
 - 내 의견:
+<br>　-> 별이 51개로 가장 적은 서버라 망설였지만, 12월에도 버전이 나오고 있고 위험 도구를 서버 쪽에서 끌 수 있다는 점이 더 중요하다고 판단했다.
+<br>　-> 별이 가장 많은 SaseQ 는 추방과 차단 도구까지 81개가 모두 넘어와서, 별 수가 곧 안전하다는 뜻은 아니라고 느꼈다.
+<br>　-> 서버를 믿기보다 봇 권한을 넷으로만 준 것이 가장 확실한 방어선이라고 생각한다.
 - 최종 결정과 이유(고른 서버와 까닭, 위험한 도구의 처리):
+<br>　-> PaSympa/discord-mcp 를 2.7.1 로 고정해 쓴다. 필요한 읽기, 보내기, 반응, 채널 목록이 모두 있고 npx 로 버전을 고정해 띄울 수 있다.
+<br>　-> 위험한 도구는 세 겹으로 막는다. 툴셋 설정으로 27개만 받고, 남은 메시지 삭제와 일괄 삭제는 3단계 정책표에서 금지하며, 봇 권한에 메시지 관리가 없어 불려도 디스코드가 거절한다.
+<br>　-> 토큰은 mcp.json 에 적지 않고 .env 의 DISCORD_TOKEN 을 코드가 읽어 서버의 환경 변수로 넘긴다. mcp.json 과 테스트 출력에 토큰 값이 없는 것을 확인했다.
+<br>　-> 봇의 intent 는 Message Content 하나만 켰다. Server Members 는 서버 설정 DISCORD_GUILD_MEMBERS=false 로 끄고 포털에서도 켜지 않았다.
 
 ### 3단계 권한 정책표
 
