@@ -1,0 +1,50 @@
+C:\Users\kjh\sesac\sesac-step2-practice\내작업\day12_MCP_도구권한\day12_hw_01_discord_assistant\tests\test_policy.py:16: LangChainBetaWarning: `langchain.mcp` is in beta. It is actively being worked on, so the API may change.
+  from langchain.mcp import MCPAdapter  # noqa: E402
+권한 정책표
+- assistant_search_stories | 조회 | 바로 실행 | 
+- assistant_read_article | 조회 | 바로 실행 | 
+- assistant_list_articles | 조회 | 바로 실행 | 
+- assistant_add_article | 쓰기 | 승인 후 실행 | 
+- assistant_update_article | 쓰기 | 바로 실행 | 
+- assistant_delete_article | 쓰기 | 승인 후 실행 | 
+- discord_discord_list_guilds | 조회 | 바로 실행 | 
+- discord_discord_list_channels | 조회 | 바로 실행 | 
+- discord_discord_read_messages | 조회 | 바로 실행 | 
+- discord_discord_send_message | 쓰기 | 바로 실행 | 알림 채널만. 다른 채널이면 승인 후 실행
+- discord_discord_add_reaction | 쓰기 | 바로 실행 | 
+- discord_discord_delete_message | 쓰기 | 금지 | 
+- discord_discord_bulk_delete_messages | 쓰기 | 금지 | 
+- discord_discord_remove_reactions | 쓰기 | 금지 | 
+- discord_discord_edit_embed | 쓰기 | 금지 | 
+
+서버가 내놓은 도구 33개 가운데 넘길 도구 11개
+- assistant_search_stories
+- assistant_read_article
+- assistant_add_article
+- assistant_list_articles
+- assistant_update_article
+- assistant_delete_article
+- discord_discord_list_guilds
+- discord_discord_list_channels
+- discord_discord_read_messages
+- discord_discord_send_message
+- discord_discord_add_reaction
+금지 도구가 넘길 도구에 없음: True
+넘기지 않는 도구 수(금지와 표에 없는 도구): 22
+
+승인할 도구(interrupt_on)
+- assistant_add_article: 부를 때마다 멈춤
+- assistant_delete_article: 부를 때마다 멈춤
+- discord_discord_send_message: 조건(when)이 참일 때만 멈춤
+
+멈추는지 확인
+- 알림 채널로 보내기(discord_discord_send_message): 바로 실행
+- 공부 채널로 보내기(discord_discord_send_message): 멈춤(승인 후 실행)
+- 읽을거리 저장(assistant_add_article): 멈춤(승인 후 실행)
+- 읽을거리 삭제(assistant_delete_article): 멈춤(승인 후 실행)
+- 읽음 표시(assistant_update_article): 바로 실행
+- 반응 달기(discord_discord_add_reaction): 바로 실행
+
+이름 확인: interrupt_on 에 서버 이름이 빠진 이름을 넣으면
+- 미들웨어가 add_article 로 설정을 찾은 결과: None (없어서 멈추지 않고 그대로 실행됩니다)
+- 내 코드의 이름 검사: interrupt_on 의 도구 이름이 넘긴 도구에 없습니다: ['assistant_add_article', 'assistant_delete_article']

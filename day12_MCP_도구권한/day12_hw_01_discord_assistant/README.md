@@ -287,12 +287,41 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 
 | 도구 | 종류 | 정책 | 조건 |
 |---|---|---|---|
+| assistant_search_stories | 조회 | 바로 실행 | |
+| assistant_read_article | 조회 | 바로 실행 | |
+| assistant_list_articles | 조회 | 바로 실행 | |
+| assistant_add_article | 쓰기 | 승인 후 실행 | |
+| assistant_update_article | 쓰기 | 바로 실행 | |
+| assistant_delete_article | 쓰기 | 승인 후 실행 | |
+| discord_discord_list_guilds | 조회 | 바로 실행 | |
+| discord_discord_list_channels | 조회 | 바로 실행 | |
+| discord_discord_read_messages | 조회 | 바로 실행 | |
+| discord_discord_send_message | 쓰기 | 바로 실행 | 알림 채널만. 다른 채널이면 승인 후 실행 |
+| discord_discord_add_reaction | 쓰기 | 바로 실행 | |
+| discord_discord_delete_message | 쓰기 | 금지 | |
+| discord_discord_bulk_delete_messages | 쓰기 | 금지 | |
+| discord_discord_remove_reactions | 쓰기 | 금지 | |
+| discord_discord_edit_embed | 쓰기 | 금지 | |
 | | | | |
 
 - 상세 설계:
+<br>　-> policy.py 에 README 표와 같은 행으로 정책표 POLICY 를 적고, 넘길 도구와 승인할 도구를 이 표에서 뽑는다.
+<br>　-> 금지 도구와 표에 없는 도구는 에이전트에 넘기지 않고, 승인 후 실행 도구는 interrupt_on 에 넣는다.
+<br>　-> discord_discord_send_message 는 interrupt_on 에 when 함수와 함께 넣어, channel_id 가 알림 채널이 아닐 때만 멈춘다.
 - 에이전트 추천과 근거:
+<br>　-> 넘길 도구를 금지 목록이 아니라 허용 목록으로 뽑으라고 추천했다. 묶은 도구 33개 가운데 표에 적은 11개만 넘어가고, 서버가 나중에 도구를 더해도 자동으로 빠진다.
+<br>　-> 금지 도구는 서버가 단 파괴 표시로 골랐다. 디스코드 도구 27개 가운데 파괴 표시가 켜진 것은 delete_message, bulk_delete_messages, remove_reactions, edit_embed 넷이었다.
+<br>　-> interrupt_on 에 서버 이름이 빠진 이름을 넣으면 오류 없이 무시되어 승인 없이 실행된다고 해서, 이름이 실제 도구 목록에 있는지 코드로 검사하라고 추천했다.
+<br>　-> 테스트에서 33개 가운데 11개만 넘어갔고 금지 도구는 하나도 없었다. 알림 채널로 보내기는 바로 실행, 공부 채널로 보내기는 멈춤으로 나왔다.
+<br>　-> 미들웨어가 add_article 로 설정을 찾으면 None 이 나와 건너뛰는 것을 확인했고, 내 코드의 이름 검사는 같은 경우에 ValueError 로 멈췄다.
 - 내 의견:
+<br>　-> 읽을거리 저장은 승인을 받고 읽음 표시는 바로 실행하는 것이 맞다고 본다. 저장은 원문에 속아 엉뚱한 글이 들어갈 수 있지만 읽음 표시는 언제든 되돌릴 수 있다.
+<br>　-> 알림 채널은 내가 보라고 만든 채널이라 바로 보내도 되지만, 다른 채널은 남이 보는 곳일 수 있어 승인을 받아야 한다고 생각한다.
+<br>　-> 원문은 믿을 수 없는 글이라, 원문 속 문장이 모델에게 메시지를 보내게 하더라도 알림 채널 밖으로는 승인 없이 나가지 못하게 한 점이 마음에 든다.
 - 최종 결정과 이유:
+<br>　-> 정책표는 15행으로 하고 바로 실행 9개, 승인 후 실행 2개, 금지 4개로 나눈다. 알림 채널로 보내기는 바로 실행에 조건을 붙인다.
+<br>　-> 정책표를 코드 한 곳에 두고 넘길 도구와 승인할 도구를 거기서 뽑는다. 표와 코드가 어긋나지 않게 하기 위해서다.
+<br>　-> 삭제 도구는 세 겹으로 막는다. 정책표에서 넘기지 않고, 툴셋 설정으로 관리 도구를 받지 않으며, 봇 권한에 메시지 관리가 없다.
 
 ### 4단계 그래프
 
