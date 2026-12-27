@@ -4,11 +4,14 @@
 """
 
 import os
+import sqlite3
+import uuid
 from pathlib import Path
 
 import streamlit as st
 from dotenv import dotenv_values
 from langchain_upstage import ChatUpstage
+from langgraph.checkpoint.sqlite import SqliteSaver
 
 HERE = Path(__file__).resolve().parent  # 이 과제 폴더. 실행한 위치가 아니라 이 파일 위치를 기준으로 삼습니다
 
@@ -38,24 +41,58 @@ def load_llm():
                        temperature=0)                         # 같은 질문에 되도록 같은 답을 냅니다
 
 
-def make_reply(messages):
-    """대화 기록을 받아 도우미의 답을 돌려줍니다."""
-    # TODO 5단계: 아래 두 줄 대신 3단계 수퍼바이저를 thread_id 로 부르고, 스페셜리스트를 부른 순서도 함께 돌려줍니다
-    history = [("system", SYSTEM_PROMPT)] + [(m["role"], m["content"]) for m in messages]  # 시스템 지시 뒤에 지난 대화를 잇습니다
-    return load_llm().invoke(history).content  # Solar 의 답 글
+SPECIALIST_NAMES = {"ask_weather_specialist": "날씨", "ask_budget_specialist": "환율과 예산",
+                    "ask_place_specialist": "여행지", "ask_itinerary_specialist": "일정표"}  # 화면에 보일 이름
+
+
+@st.cache_resource
+def load_checkpointer():
+    """대화를 checkpoint.db 에 저장하는 체크포인터를 만듭니다."""
+    return SqliteSaver(sqlite3.connect(HERE / "checkpoint.db", check_same_thread=False))  # 화면을 다시 그리는 스레드에서도 씁니다
+
+
+def make_reply(question):
+    """새로 들어온 말을 수퍼바이저에 보내고 (답, 이번에 부른 스페셜리스트 목록)을 돌려줍니다. 앞 대화는 thread_id 로 이어집니다."""
+    from supervisor import RECURSION_LIMIT, make_supervisor  # 키가 있는지 확인한 다음에 모델을 만듭니다
+
+    config = {"configurable": {"thread_id": st.session_state.thread_id}, "recursion_limit": RECURSION_LIMIT}
+    messages = make_supervisor(load_checkpointer()).invoke({"messages": [("user", question)]}, config)["messages"]
+    start = max(i for i, m in enumerate(messages) if m.type == "human")  # 이번 질문부터 봅니다
+    answers = {m.tool_call_id: m.content for m in messages[start:] if m.type == "tool"}
+    steps = [{"name": SPECIALIST_NAMES[call["name"]], "args": call["args"], "answer": answers[call["id"]]}
+             for m in messages[start:] if m.type == "ai" for call in m.tool_calls]
+    return messages[-1].content, steps
+
+
+def show_text(text):
+    """마크다운에서도 줄바꿈이 그대로 보이고, 물결표(~) 두 개가 취소선이 되지 않게 해서 보여 줍니다."""
+    st.markdown(text.replace("~", "\\~").replace("\n", "  \n"))
+
+
+def show_steps(steps):
+    """답 아래에 이번에 부른 스페셜리스트를 순서대로 접어 둡니다."""
+    order = " → ".join(step["name"] for step in steps) or "없음"
+    with st.expander(f"부른 스페셜리스트: {order}"):
+        for number, step in enumerate(steps, 1):
+            st.markdown(f"**{number}. {step['name']}**")
+            st.caption("맡긴 값")
+            st.json(step["args"], expanded=False)
+            st.caption("받은 답")
+            st.text(step["answer"])
 
 
 st.set_page_config(page_title="여행 계획 도우미",          # 브라우저 탭에 보이는 제목
                    page_icon=":material/travel_explore:")  # 브라우저 탭에 보이는 아이콘
 st.title("여행 계획 도우미")  # 화면 맨 위 제목
-# TODO 5단계: 수퍼바이저를 연결한 뒤 아래 안내 문구를 고칩니다
-st.caption("지금은 Solar 가 스페셜리스트와 도구 없이 답합니다. 오늘 날짜, 날씨 예보, 환율, 여행지 정보를 모릅니다.")
+st.caption("날씨 예보, 환율, 여행 안내를 확인해 일정을 짭니다. 만든 일정은 이어서 고칠 수 있습니다. 영업일과 실제 요금은 따로 확인합니다.")
 
 if not os.getenv("UPSTAGE_API_KEY"):  # 값을 화면에 보이지 않고 있는지만 확인합니다
     st.warning("저장소 맨 위 .env 에 UPSTAGE_API_KEY 를 적고 앱을 다시 켭니다.")
     st.stop()
 
-# TODO 5단계: 사이드바(st.sidebar)에 "새 대화" 버튼을 두고, 누르면 새 thread_id 로 시작합니다
+if st.sidebar.button("새 대화") or "thread_id" not in st.session_state:  # 처음 열 때도 새 대화로 시작합니다
+    st.session_state.thread_id = str(uuid.uuid4())
+    st.session_state.messages = []
 
 if "messages" not in st.session_state:  # 처음 열 때만 빈 대화 기록을 만듭니다
     st.session_state.messages = []  # 대화 기록. role 은 user 또는 assistant 입니다
@@ -65,9 +102,10 @@ with st.chat_message("assistant"):  # 말풍선을 쓰는 쪽. assistant 는 도
 
 for message in st.session_state.messages:  # 화면이 다시 그려질 때 지난 대화를 다시 보입니다
     with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+        show_text(message["content"])
+        if message["role"] == "assistant":
+            show_steps(message["steps"])
 
-# TODO 5단계: 답 아래에 스페셜리스트를 부른 순서를 접어 두는 칸(st.expander)을 보입니다
 question = st.chat_input("예: 이번 주 금요일부터 2박 3일 도쿄 여행 일정 짜 줘")  # 입력 칸에 흐리게 보이는 안내 글
 if question:
     st.session_state.messages.append({"role": "user", "content": question})  # 내 말을 대화 기록에 더합니다
@@ -75,6 +113,7 @@ if question:
         st.markdown(question)  # 내 말 말풍선
     with st.chat_message("assistant"):
         with st.spinner("답을 만들고 있습니다"):  # 답을 기다리는 동안 도는 표시
-            reply = make_reply(st.session_state.messages)
-        st.markdown(reply)  # 답 말풍선
-    st.session_state.messages.append({"role": "assistant", "content": reply})  # 답도 기록에 더해 다음 화면에 다시 보입니다
+            reply, steps = make_reply(question)
+        show_text(reply)  # 답 말풍선
+        show_steps(steps)
+    st.session_state.messages.append({"role": "assistant", "content": reply, "steps": steps})  # 답도 기록에 더해 다음 화면에 다시 보입니다

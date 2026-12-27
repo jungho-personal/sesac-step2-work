@@ -32,7 +32,7 @@ def plain(text):
 
 
 def temperatures(text):
-    return re.findall(r"(-?\d+(?:\.\d+)?)\s*(?:도|℃|°)", text)
+    return re.findall(r"(-?\d+(?:\.\d+)?)\s*(?:도(?!쿄)|℃|°)", text)
 
 
 def nightly(budget_answer):
